@@ -33,6 +33,7 @@ const HLJS_THEME_SRC = path.join(
 );
 
 const IS_WATCH = process.argv.includes("--watch") || process.env["TSX_WATCH"] === "1";
+const IS_DEV = IS_WATCH || process.env["NODE_ENV"] === "development";
 
 async function loadPosts(strict: boolean): Promise<Post[]> {
   const mdFiles = await glob("**/*.md", { cwd: CONTENT_DIR, absolute: true });
@@ -82,7 +83,7 @@ async function build(): Promise<void> {
   console.log("  ✓ index.html");
 
   for (const post of posts) {
-    if (post.draft && process.env["NODE_ENV"] !== "development") {
+    if (post.draft && !IS_DEV) {
       console.log(`  ↷ Skipped draft: ${post.slug}`);
       continue;
     }
