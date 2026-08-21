@@ -32,10 +32,13 @@ const HLJS_THEME_SRC = path.join(
   "github-dark-dimmed.css",
 );
 
-async function loadPosts(): Promise<Post[]> {
+const IS_WATCH = process.argv.includes("--watch") || process.env["TSX_WATCH"] === "1";
+
+async function loadPosts(strict: boolean): Promise<Post[]> {
   const mdFiles = await glob("**/*.md", { cwd: CONTENT_DIR, absolute: true });
 
   const posts: Post[] = [];
+  const failures: string[] = [];
   for (const filePath of mdFiles) {
     try {
       const raw = fs.readFileSync(filePath, "utf8");
@@ -43,7 +46,12 @@ async function loadPosts(): Promise<Post[]> {
       posts.push(post);
     } catch (err) {
       console.error(`  ✗ Failed to parse ${filePath}:`, err);
+      failures.push(path.relative(ROOT, filePath));
     }
+  }
+
+  if (failures.length > 0 && strict) {
+    throw new Error(`${failures.length} post(s) failed to parse:\n  - ${failures.join("\n  - ")}`);
   }
 
   return posts.sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -52,7 +60,7 @@ async function loadPosts(): Promise<Post[]> {
 async function build(): Promise<void> {
   const startMs = Date.now();
   const config = getSiteConfig();
-  const posts = await loadPosts();
+  const posts = await loadPosts(!IS_WATCH);
 
   console.log(`\n📝  Found ${posts.length} post(s)`);
 
@@ -145,9 +153,10 @@ async function build(): Promise<void> {
   console.log(`\n✅  Built in ${Date.now() - startMs}ms → dist/\n`);
 }
 
-const IS_WATCH = process.argv.includes("--watch") || process.env["TSX_WATCH"] === "1";
-
-await build().catch(console.error);
+await build().catch((err) => {
+  console.error("\n✗ Build failed:", err);
+  if (!IS_WATCH) process.exit(1);
+});
 
 if (IS_WATCH) {
   console.log("👀  Watching for changes…\n");
@@ -162,7 +171,7 @@ if (IS_WATCH) {
     if (rebuilding) return;
     rebuilding = true;
     console.log(`↻  ${event}: ${path.relative(ROOT, fp)}`);
-    await build().catch(console.error);
+    await build().catch((err) => console.error("\n✗ Rebuild failed:", err));
     rebuilding = false;
   };
 
