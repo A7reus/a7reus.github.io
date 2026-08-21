@@ -403,9 +403,10 @@ export function render404(config: SiteConfig): string {
     <div class="error-page">
       <span class="error-code">404</span>
       <h1 class="error-title">page_not_found<span class="cursor-blink">_</span></h1>
-      <p class="error-body">
-      <a href="${base}/" class="back-link">← go home</a>
-    </div>
+        <p class="error-body">
+          <a href="${base}/" class="back-link">← go home</a>
+        </p>
+      </div>
   </main>
   ${footer(config)}
 </body>
@@ -450,7 +451,7 @@ export function renderAbout(config: SiteConfig): string {
         <div class="about-section-body prose">
           <p>Greetings. My name is <strong>${escapeHtml(config.author)}</strong>. I'm an aspiring software engineer who is perpetually astonished and intrigued by the world of tech.</p>
           <p>Currently, I am attending a CSE undergraduate course at Jahangirnagar University.</p>
-          <p>I only write occasioally; particularly for mental clarity.</p>
+          <p>I only write occasionally; particularly for mental clarity.</p>
         </div>
       </section>
 
@@ -487,7 +488,7 @@ export function renderAbout(config: SiteConfig): string {
       </section>
 
       <section class="about-section">
-        <h2 class="about-section-title"><span class="about-section-num">05.</span> pgp</h2>
+        <h2 class="about-section-title"><span class="about-section-num">04.</span> pgp</h2>
         <div class="about-section-body prose">
           <p>You can use this key to send me encrypted messages or verify my signatures.</p>
         </div>
@@ -511,7 +512,7 @@ GwwACgkQ0CfOouK7gd2FxAEAuDZuBpIAugnwzdXU/EghoG+k+ky0T4sgWK0WOgDI
       </section>
 
       <section class="about-section">
-        <h2 class="about-section-title"><span class="about-section-num">04.</span> contact</h2>
+        <h2 class="about-section-title"><span class="about-section-num">05.</span> contact</h2>
         <div class="about-section-body prose">
           <p>Best way to reach me is by email. I try to reply to everyone.</p>
           <p>I&rsquo;m open to interesting conversations, collaborations, and the occasional &ldquo;have you seen this paper?&rdquo; message.</p>
