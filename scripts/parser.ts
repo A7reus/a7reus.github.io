@@ -116,6 +116,7 @@ export function parsePost(filePath: string, fileContent: string): Post {
     slug,
     href: `/posts/${slug}/`,
     htmlContent,
+    hasMath: htmlContent.includes('class="katex"'),
     rawContent,
     readingTime: estimateReadingTime(rawContent),
     excerpt: extractExcerpt(rawContent, 200),

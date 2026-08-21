@@ -79,6 +79,16 @@ async function build(): Promise<void> {
     console.warn("  ⚠ highlight.js not found — run pnpm install first");
   }
 
+  const needsKatex = posts.some((p) => (IS_DEV || !p.draft) && p.hasMath);
+  if (needsKatex) {
+    const katexDist = path.join(ROOT, "node_modules", "katex", "dist");
+    const katexOut = path.join(OUT_DIR, "styles", "katex");
+    ensureDir(katexOut);
+    fs.copyFileSync(path.join(katexDist, "katex.min.css"), path.join(katexOut, "katex.min.css"));
+    copyDir(path.join(katexDist, "fonts"), path.join(katexOut, "fonts"));
+    console.log("  ✓ Copied KaTeX styles");
+  }
+
   writeFile(path.join(OUT_DIR, "index.html"), renderIndex(posts, config));
   console.log("  ✓ index.html");
 

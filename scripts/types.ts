@@ -23,6 +23,7 @@ export interface Post {
   slug: string;
   href: string;
   htmlContent: string;
+  hasMath: boolean;
   rawContent: string;
   readingTime: number;
   excerpt: string;
