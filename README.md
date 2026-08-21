@@ -1,6 +1,6 @@
 # What is this?
 
-A minimal, fast static site generator for my personal blog. It was inspired by [Hugo](https://gohugo.io/), built with TypeScript, Vite toolchain, and Tailwind CSS.
+A minimal, fast static site generator for my personal blog. It was inspired by [Hugo](https://gohugo.io/), built with TypeScript (run via tsx) and Tailwind CSS v4 — no framework, just template functions writing HTML files.
 
 ## Features
 
@@ -23,6 +23,8 @@ my-blog/
 │   ├── parser.ts       <- markdown + frontmatter parser
 │   ├── renderer.ts     <- HTML template functions
 │   └── build.ts        <- build orchestrator (dev + prod)
+├── utils/
+│   └── lib.ts          <- site config + shared helpers
 ├── src/
 │   └── styles/
 │       └── main.css    <- tailwind entry + all custom CSS (mostly not written by me)
@@ -99,6 +101,7 @@ The filename becomes the URL slug. `my-new-post.md` -> `/posts/my-new-post/`.
 | `date`        | yes      | ISO date string (`YYYY-MM-DD`)             |
 | `description` | no       | Excerpt for listings and meta tags         |
 | `tags`        | no       | Array of strings                           |
+| `category`    | no       | Defaults to `"uncategorized"`              |
 | `author`      | no       | Defaults to `"Anonymous"`                  |
 | `lang`        | no       | BCP 47 tag (e.g. `ja`); defaults to `"en"` |
 | `draft`       | no       | `true` hides post in prod builds           |
@@ -117,19 +120,27 @@ const greeting = (name: string) => `Hello, ${name}!`;
 
 ### Site title, author, description
 
-Edit `getSiteConfig()` in `scripts/build.ts`:
+Edit `getSiteConfig()` in `utils/lib.ts`:
 
 ```typescript
-function getSiteConfig(): SiteConfig {
+export function getSiteConfig(): SiteConfig {
   return {
     title: "My Blog",
     description: "A personal blog about code and ideas.",
     author: "Your Name",
     baseUrl: process.env["BASE_URL"] ?? "",
+    siteUrl: process.env["SITE_URL"] ?? "https://your-site.example.com",
     year: new Date().getFullYear(),
+    socials: {
+      github: "https://github.com/you/",
+      linkedin: "https://www.linkedin.com/in/you/",
+      email: "you@example.com",
+    },
   };
 }
 ```
+
+`baseUrl` prefixes internal links (leave empty for root-relative URLs); `siteUrl` is the absolute origin used for metadata like `<link rel="canonical">`.
 
 ### Styles
 
