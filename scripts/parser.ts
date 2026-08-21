@@ -92,7 +92,12 @@ export function parsePost(filePath: string, fileContent: string): Post {
   const fm = data as Partial<PostFrontmatter>;
 
   const slug = slugify(filePath);
-  const date = fm.date ? new Date(fm.date) : new Date();
+  const date = fm.date ? new Date(fm.date) : new Date(NaN);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(
+      `frontmatter 'date' is required and must be a valid date string`,
+    );
+  }
   const htmlContent = renderMath(marked.parse(rawContent) as string);
 
   return {
