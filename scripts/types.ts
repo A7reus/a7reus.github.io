@@ -5,6 +5,7 @@ export interface PostFrontmatter {
   tags?: string[];
   category?: string;
   author?: string;
+  lang?: string;
   draft?: boolean;
 }
 
@@ -16,6 +17,7 @@ export interface Post {
   tags: string[];
   category: string;
   author: string;
+  lang: string;
   draft: boolean;
 
   slug: string;

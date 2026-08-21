@@ -5,6 +5,7 @@ date: "2025-11-01"
 category: "日記"
 tags: ["JP"]
 author: "A7reus"
+lang: "ja"
 ---
 
 ２０２５年１１月１日、１７時３０分

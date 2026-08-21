@@ -93,14 +93,15 @@ The filename becomes the URL slug. `my-new-post.md` -> `/posts/my-new-post/`.
 
 ### Frontmatter fields
 
-| Field         | Required | Description                        |
-| ------------- | -------- | ---------------------------------- |
-| `title`       | yes      | Post title                         |
-| `date`        | yes      | ISO date string (`YYYY-MM-DD`)     |
-| `description` | no       | Excerpt for listings and meta tags |
-| `tags`        | no       | Array of strings                   |
-| `author`      | no       | Defaults to `"Anonymous"`          |
-| `draft`       | no       | `true` hides post in prod builds   |
+| Field         | Required | Description                                |
+| ------------- | -------- | ------------------------------------------ |
+| `title`       | yes      | Post title                                 |
+| `date`        | yes      | ISO date string (`YYYY-MM-DD`)             |
+| `description` | no       | Excerpt for listings and meta tags         |
+| `tags`        | no       | Array of strings                           |
+| `author`      | no       | Defaults to `"Anonymous"`                  |
+| `lang`        | no       | BCP 47 tag (e.g. `ja`); defaults to `"en"` |
+| `draft`       | no       | `true` hides post in prod builds           |
 
 ### Code blocks
 

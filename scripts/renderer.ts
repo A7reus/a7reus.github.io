@@ -174,8 +174,7 @@ function lightbox(): string {
   </script>`;
 }
 
-const tagHref = (base: string, tag: string): string =>
-  `${base}/tags/${encodeURIComponent(tag)}/`;
+const tagHref = (base: string, tag: string): string => `${base}/tags/${encodeURIComponent(tag)}/`;
 
 const categoryHref = (base: string, category: string): string =>
   `${base}/categories/${encodeURIComponent(category)}/`;
@@ -262,7 +261,7 @@ export function renderPost(post: Post, config: SiteConfig): string {
       : "";
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escapeHtml(post.lang)}">
 <head>
   ${head({ title: post.title, description: post.description, config, canonicalPath: post.href })}
 </head>

@@ -18,10 +18,15 @@ const marked = new Marked(
   { gfm: true, breaks: false },
 );
 
+const CJK_CHAR = /[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g;
+
 function estimateReadingTime(text: string): number {
   const WORDS_PER_MINUTE = 200;
-  const words = text.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+  const CJK_CHARS_PER_MINUTE = 500;
+  const cjkChars = text.match(CJK_CHAR)?.length ?? 0;
+  const words = text.replace(CJK_CHAR, " ").trim().split(/\s+/).filter(Boolean).length;
+  const minutes = words / WORDS_PER_MINUTE + cjkChars / CJK_CHARS_PER_MINUTE;
+  return Math.max(1, Math.ceil(minutes));
 }
 
 function extractExcerpt(markdown: string, maxLength = 200): string {
@@ -94,9 +99,7 @@ export function parsePost(filePath: string, fileContent: string): Post {
   const slug = slugify(filePath);
   const date = fm.date ? new Date(fm.date) : new Date(NaN);
   if (Number.isNaN(date.getTime())) {
-    throw new Error(
-      `frontmatter 'date' is required and must be a valid date string`,
-    );
+    throw new Error(`frontmatter 'date' is required and must be a valid date string`);
   }
   const htmlContent = renderMath(marked.parse(rawContent) as string);
 
@@ -108,6 +111,7 @@ export function parsePost(filePath: string, fileContent: string): Post {
     tags: fm.tags ?? [],
     category: fm.category ?? "uncategorized",
     author: fm.author ?? "Anonymous",
+    lang: fm.lang?.trim().toLowerCase() || "en",
     draft: fm.draft ?? false,
     slug,
     href: `/posts/${slug}/`,
