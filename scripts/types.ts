@@ -53,9 +53,3 @@ export interface SearchIndexEntry {
   dateFormatted: string;
   readingTime: number;
 }
-
-export interface BuildContext {
-  posts: Post[];
-  config: SiteConfig;
-  outDir: string;
-}

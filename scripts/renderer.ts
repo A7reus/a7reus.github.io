@@ -283,7 +283,7 @@ export function renderPost(post: Post, config: SiteConfig): string {
             <span class="byline-sep">//</span>
             <span>${post.readingTime} min read</span>
           </div>
-          ${post.description ? `<div class="post-description-box"><span class="post-description-label">// desc</span><p class="post-description-text">${escapeHtml(post.description)}</p></div>` : ""}
+          <div class="post-description-box"><span class="post-description-label">// desc</span><p class="post-description-text">${escapeHtml(post.description)}</p></div>
         </header>
         <div class="prose">
           ${htmlWithIds}
