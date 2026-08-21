@@ -8,6 +8,7 @@ export function getSiteConfig(): SiteConfig {
     description: "here lies my scrambled brain",
     author: "Anindya Saha",
     baseUrl: process.env["BASE_URL"] ?? "",
+    siteUrl: process.env["SITE_URL"] ?? "https://a7reus.github.io",
     year: new Date().getFullYear(),
     socials: {
       github: "https://github.com/A7reus/",

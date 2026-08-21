@@ -29,7 +29,7 @@ function head({
   <link rel="stylesheet" href="${base}/styles/hljs.css" />
   <link rel="stylesheet" href="${base}/styles/main.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
-  <link rel="canonical" href="${base}${canonicalPath}" />
+  <link rel="canonical" href="${escapeHtml(config.siteUrl)}${canonicalPath}" />
   <link rel="icon" type="image/svg+xml" href="${base}/favicon.svg" />`;
 }
 

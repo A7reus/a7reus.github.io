@@ -31,6 +31,7 @@ export interface SiteConfig {
   description: string;
   author: string;
   baseUrl: string;
+  siteUrl: string;
   year: number;
   socials: {
     github?: string;
