@@ -1,4 +1,4 @@
-export interface PostFrontmatter {
+export type PostFrontmatter = {
   title: string;
   date: string;
   description?: string;
@@ -7,9 +7,9 @@ export interface PostFrontmatter {
   author?: string;
   lang?: string;
   draft?: boolean;
-}
+};
 
-export interface Post {
+export type Post = {
   title: string;
   date: Date;
   dateFormatted: string;
@@ -27,9 +27,9 @@ export interface Post {
   rawContent: string;
   readingTime: number;
   excerpt: string;
-}
+};
 
-export interface SiteConfig {
+export type SiteConfig = {
   title: string;
   description: string;
   author: string;
@@ -41,9 +41,9 @@ export interface SiteConfig {
     linkedin?: string;
     email?: string;
   };
-}
+};
 
-export interface SearchIndexEntry {
+export type SearchIndexEntry = {
   title: string;
   excerpt: string;
   description: string;
@@ -52,4 +52,4 @@ export interface SearchIndexEntry {
   href: string;
   dateFormatted: string;
   readingTime: number;
-}
+};
