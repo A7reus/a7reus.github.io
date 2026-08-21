@@ -162,18 +162,32 @@ await build().catch((err) => {
 if (IS_WATCH) {
   console.log("👀  Watching for changes…\n");
 
-  const watcher = chokidar.watch([CONTENT_DIR, path.join(ROOT, "scripts")], {
-    ignoreInitial: true,
-    awaitWriteFinish: { stabilityThreshold: 80 },
-  });
+  const watcher = chokidar.watch(
+    [CONTENT_DIR, PUBLIC_DIR, path.join(ROOT, "scripts"), path.join(ROOT, "utils")],
+    {
+      ignoreInitial: true,
+      awaitWriteFinish: { stabilityThreshold: 80 },
+    },
+  );
 
-  let rebuilding = false;
+  let running = false;
+  let rerun = false;
   const rebuild = async (event: string, fp: string) => {
-    if (rebuilding) return;
-    rebuilding = true;
     console.log(`↻  ${event}: ${path.relative(ROOT, fp)}`);
-    await build().catch((err) => console.error("\n✗ Rebuild failed:", err));
-    rebuilding = false;
+    if (running) {
+      rerun = true;
+      return;
+    }
+    running = true;
+    do {
+      rerun = false;
+      try {
+        await build();
+      } catch (err) {
+        console.error("\n✗ Rebuild failed:", err);
+      }
+    } while (rerun);
+    running = false;
   };
 
   watcher.on("add", (fp) => rebuild("add", fp));
