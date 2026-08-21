@@ -81,6 +81,7 @@ function renderMath(html: string): string {
     }
   });
 
+  // oxlint-disable-next-line no-control-regex
   html = html.replace(/\x00CODE(\d+)\x00/g, (_, i) => codeBlocks[Number(i)]);
 
   return html;

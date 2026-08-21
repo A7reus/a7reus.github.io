@@ -31,7 +31,9 @@ my-blog/
 ├── .github/
 │   └── workflows/
 │       └── deploy.yml  <- GitHub Actions CI/CD
-├── package.json        <- dependencies
+├── .oxlintrc.json      <- oxlint configuration
+├── .prettierrc.json    <- Prettier configuration
+├── package.json        <- dependencies (managed with pnpm)
 └── tsconfig.json       <- TS configuration
 ```
 
@@ -39,17 +41,20 @@ my-blog/
 
 ### 1. Install dependencies
 
+Requires [pnpm](https://pnpm.io/) (`corepack enable` works too):
+
 ```bash
-npm install
+pnpm install
 ```
 
 ### 2. Run locally
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 This starts three concurrent processes:
+
 - **build watcher** — rebuilds HTML when markdown or templates change
 - **CSS watcher** — rebuilds Tailwind CSS on source change
 - **local server** — serves `dist/` at http://localhost:3000
@@ -57,13 +62,13 @@ This starts three concurrent processes:
 ### 3. Production build
 
 ```bash
-npm run build
+pnpm build
 ```
 
 Generates optimized output in `dist/`. Preview it locally:
 
 ```bash
-npm run preview
+pnpm preview
 ```
 
 ## Writing Posts
@@ -88,14 +93,14 @@ The filename becomes the URL slug. `my-new-post.md` -> `/posts/my-new-post/`.
 
 ### Frontmatter fields
 
-| Field | Required | Description |
-|---|---|---|
-| `title` | yes | Post title |
-| `date` | yes | ISO date string (`YYYY-MM-DD`) |
-| `description` | no | Excerpt for listings and meta tags |
-| `tags` | no | Array of strings |
-| `author` | no | Defaults to `"Anonymous"` |
-| `draft` | no | `true` hides post in prod builds |
+| Field         | Required | Description                        |
+| ------------- | -------- | ---------------------------------- |
+| `title`       | yes      | Post title                         |
+| `date`        | yes      | ISO date string (`YYYY-MM-DD`)     |
+| `description` | no       | Excerpt for listings and meta tags |
+| `tags`        | no       | Array of strings                   |
+| `author`      | no       | Defaults to `"Anonymous"`          |
+| `draft`       | no       | `true` hides post in prod builds   |
 
 ### Code blocks
 
@@ -116,10 +121,10 @@ Edit `getSiteConfig()` in `scripts/build.ts`:
 ```typescript
 function getSiteConfig(): SiteConfig {
   return {
-    title: 'My Blog',
-    description: 'A personal blog about code and ideas.',
-    author: 'Your Name',
-    baseUrl: process.env['BASE_URL'] ?? '',
+    title: "My Blog",
+    description: "A personal blog about code and ideas.",
+    author: "Your Name",
+    baseUrl: process.env["BASE_URL"] ?? "",
     year: new Date().getFullYear(),
   };
 }
@@ -137,16 +142,24 @@ To add a new static page (e.g. `/uses/`):
 2. Call it in `scripts/build.ts` inside the `build()` function:
 
 ```typescript
-writeFile(path.join(OUT_DIR, 'uses', 'index.html'), renderUses(config));
+writeFile(path.join(OUT_DIR, "uses", "index.html"), renderUses(config));
 ```
 
 3. Add a nav link in the `navbar()` function in `renderer.ts`
 
 ## Scripts Reference
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Dev server + watchers at localhost:3000 |
-| `npm run build` | Production build to `dist/` |
-| `npm run preview` | Serve `dist/` locally |
-| `npm run type-check` | TypeScript type checking |
+| Command           | Description                                         |
+| ----------------- | --------------------------------------------------- |
+| `pnpm dev`        | Dev server + watchers at localhost:3000             |
+| `pnpm build`      | Production build to `dist/`                         |
+| `pnpm preview`    | Serve `dist/` locally                               |
+| `pnpm type-check` | TypeScript type checking                            |
+| `pnpm lint`       | Lint with oxlint (`pnpm lint:fix` auto-fixes)       |
+| `pnpm format`     | Format with Prettier (`pnpm format:check` verifies) |
+
+## Tooling
+
+- **pnpm** — package manager, pinned via the `packageManager` field in `package.json` (Corepack picks it up automatically)
+- **oxlint** — linter, configured in `.oxlintrc.json`
+- **Prettier** — formatter, configured in `.prettierrc.json`; ignores `dist/`, `public/`, and post markdown (see `.prettierignore`)

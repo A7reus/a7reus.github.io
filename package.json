@@ -3,15 +3,21 @@
   "version": "1.0.0",
   "description": "A minimal static site generator for my personal blog",
   "type": "module",
+  "packageManager": "pnpm@11.3.0",
   "scripts": {
     "dev": "concurrently --names \"build,css,serve\" --prefix-colors \"cyan,magenta,green\" \"tsx scripts/build.ts --watch\" \"tailwindcss -i src/styles/main.css -o dist/styles/main.css --watch\" \"serve dist -l 3000 --no-clipboard\"",
     "build": "tsx scripts/build.ts && tailwindcss -i src/styles/main.css -o dist/styles/main.css --minify",
     "preview": "serve dist -l 3000",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.0",
     "@tailwindcss/typography": "^0.5.16",
+    "@types/node": "^24.3.0",
     "chokidar": "^4.0.3",
     "concurrently": "^9.1.2",
     "glob": "^11.0.1",
@@ -19,6 +25,8 @@
     "highlight.js": "^11.11.1",
     "marked": "^15.0.7",
     "marked-highlight": "^2.2.1",
+    "oxlint": "^1.18.0",
+    "prettier": "^3.6.2",
     "serve": "^14.2.4",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.3",

@@ -12,8 +12,7 @@ function head({
   config: SiteConfig;
   canonicalPath?: string;
 }): string {
-  const fullTitle =
-    title === config.title ? title : `${title} — ${config.title}`;
+  const fullTitle = title === config.title ? title : `${title} — ${config.title}`;
   const base = config.baseUrl;
 
   return `<meta charset="UTF-8" />
@@ -30,6 +29,7 @@ function head({
   <link rel="stylesheet" href="${base}/styles/hljs.css" />
   <link rel="stylesheet" href="${base}/styles/main.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <link rel="canonical" href="${base}${canonicalPath}" />
   <link rel="icon" type="image/svg+xml" href="${base}/favicon.svg" />`;
 }
 
@@ -119,6 +119,59 @@ function footer(config: SiteConfig): string {
       <span class="footer-right footer-tagline">Built with a custom SSG!</span>
     </div>
   </footer>`;
+}
+
+function lightbox(): string {
+  return `<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close image viewer">${icons.close}</button>
+    <figure class="lightbox-figure">
+      <img class="lightbox-img" id="lightbox-img" alt="" />
+      <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+  <script>
+  (function(){
+    var lb=document.getElementById('lightbox');
+    var img=document.getElementById('lightbox-img');
+    var caption=document.getElementById('lightbox-caption');
+    var closeBtn=document.getElementById('lightbox-close');
+    if(!lb||!img)return;
+    var lastFocus=null;
+    function open(src,alt){
+      lastFocus=document.activeElement;
+      img.src=src;
+      img.alt=alt||'';
+      caption.textContent=alt||'';
+      caption.hidden=!alt;
+      lb.hidden=false;
+      document.body.classList.add('lightbox-open');
+      closeBtn.focus();
+    }
+    function close(){
+      lb.hidden=true;
+      img.removeAttribute('src');
+      document.body.classList.remove('lightbox-open');
+      if(lastFocus&&lastFocus.focus)lastFocus.focus();
+    }
+    document.querySelectorAll('.prose img').forEach(function(el){
+      if(el.closest('a'))return;
+      el.classList.add('zoomable');
+      el.setAttribute('tabindex','0');
+      el.setAttribute('role','button');
+      el.addEventListener('click',function(){
+        open(el.currentSrc||el.getAttribute('src'),el.alt);
+      });
+      el.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el.currentSrc||el.getAttribute('src'),el.alt);}
+      });
+    });
+    lb.addEventListener('click',close);
+    closeBtn.addEventListener('click',close);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!lb.hidden)close();
+    });
+  })();
+  </script>`;
 }
 
 function tagChip(tag: string, base: string): string {
@@ -286,16 +339,13 @@ export function renderPost(post: Post, config: SiteConfig): string {
     update();
   })();
   </script>
+  ${lightbox()}
   ${footer(config)}
 </body>
 </html>`;
 }
 
-export function renderTag(
-  tag: string,
-  posts: Post[],
-  config: SiteConfig,
-): string {
+export function renderTag(tag: string, posts: Post[], config: SiteConfig): string {
   const base = config.baseUrl;
   const sorted = [...posts].sort((a, b) => b.date.getTime() - a.date.getTime());
 
@@ -360,12 +410,6 @@ export function render404(config: SiteConfig): string {
 export function renderAbout(config: SiteConfig): string {
   const base = config.baseUrl;
   const { socials } = config;
-  const initials = config.author
-    .split(" ")
-    .map((w) => w[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -473,15 +517,13 @@ GwwACgkQ0CfOouK7gd2FxAEAuDZuBpIAugnwzdXU/EghoG+k+ky0T4sgWK0WOgDI
       </section>
     </article>
   </main>
+  ${lightbox()}
   ${footer(config)}
 </body>
 </html>`;
 }
 
-export function renderTagsIndex(
-  tagMap: Map<string, Post[]>,
-  config: SiteConfig,
-): string {
+export function renderTagsIndex(tagMap: Map<string, Post[]>, config: SiteConfig): string {
   const base = config.baseUrl;
   const sorted = [...tagMap.entries()].sort((a, b) => {
     const byCount = b[1].length - a[1].length;
@@ -548,15 +590,11 @@ export function renderCategoriesIndex(
   config: SiteConfig,
 ): string {
   const base = config.baseUrl;
-  const sorted = [...categoryMap.entries()].sort(
-    (a, b) => b[1].length - a[1].length,
-  );
+  const sorted = [...categoryMap.entries()].sort((a, b) => b[1].length - a[1].length);
 
   const cards = sorted
     .map(([category, posts]) => {
-      const recent = [...posts]
-        .sort((a, b) => b.date.getTime() - a.date.getTime())
-        .slice(0, 3);
+      const recent = [...posts].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 3);
       return `
     <a href="${base}/categories/${category}/" class="category-card" aria-label="${escapeHtml(category)}">
       <div class="category-card-header">
@@ -591,11 +629,7 @@ export function renderCategoriesIndex(
 </html>`;
 }
 
-export function renderCategory(
-  category: string,
-  posts: Post[],
-  config: SiteConfig,
-): string {
+export function renderCategory(category: string, posts: Post[], config: SiteConfig): string {
   const base = config.baseUrl;
   const sorted = [...posts].sort((a, b) => b.date.getTime() - a.date.getTime());
 
@@ -648,8 +682,7 @@ export function renderTimeline(posts: Post[], config: SiteConfig): string {
     byYear.get(y)!.push(post);
   }
   const years = [...byYear.keys()].sort((a, b) => b - a);
-  const monthName = (d: Date) =>
-    d.toLocaleDateString("en-US", { month: "short" });
+  const monthName = (d: Date) => d.toLocaleDateString("en-US", { month: "short" });
   const dayNum = (d: Date) => d.toLocaleDateString("en-US", { day: "numeric" });
 
   const yearSections = years

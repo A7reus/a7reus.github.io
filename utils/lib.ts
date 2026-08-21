@@ -49,9 +49,7 @@ export function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
-export function extractHeadings(
-  html: string,
-): { level: number; text: string; id: string }[] {
+export function extractHeadings(html: string): { level: number; text: string; id: string }[] {
   const matches = [...html.matchAll(/<h([2-3])[^>]*>(.+?)<\/h\1>/g)];
   return matches.map(([, level, raw]) => {
     const text = raw.replace(/<[^>]+>/g, "");
@@ -66,19 +64,16 @@ export function extractHeadings(
 }
 
 export function injectHeadingIds(html: string): string {
-  return html.replace(
-    /<h([2-3])([^>]*)>(.*?)<\/h\1>/g,
-    (_, level, attrs, inner) => {
-      const text = inner.replace(/<[^>]+>/g, "");
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-")
-        .trim();
-      return `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
-    },
-  );
+  return html.replace(/<h([2-3])([^>]*)>(.*?)<\/h\1>/g, (_, level, attrs, inner) => {
+    const text = inner.replace(/<[^>]+>/g, "");
+    const id = text
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .trim();
+    return `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
+  });
 }
 
 export function getRelatedPosts(post: Post, all: Post[], max = 3): Post[] {
@@ -93,10 +88,7 @@ export function getRelatedPosts(post: Post, all: Post[], max = 3): Post[] {
       return { post: p, score };
     })
     .filter(({ score }) => score > 0)
-    .sort(
-      (a, b) =>
-        b.score - a.score || b.post.date.getTime() - a.post.date.getTime(),
-    )
+    .sort((a, b) => b.score - a.score || b.post.date.getTime() - a.post.date.getTime())
     .slice(0, max)
     .map(({ post: p }) => p);
 }

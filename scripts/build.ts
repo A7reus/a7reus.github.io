@@ -17,7 +17,7 @@ import {
   renderAbout,
 } from "./renderer.ts";
 import { getSiteConfig, ensureDir, writeFile, copyDir } from "../utils/lib.ts";
-import type { BuildContext, Post, SearchIndexEntry } from "./types.ts";
+import type { Post, SearchIndexEntry } from "./types.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -60,8 +60,6 @@ async function build(): Promise<void> {
   ensureDir(path.join(OUT_DIR, "styles"));
   ensureDir(path.join(OUT_DIR, "posts"));
 
-  const ctx: BuildContext = { posts, config, outDir: OUT_DIR };
-
   copyDir(PUBLIC_DIR, OUT_DIR);
   console.log("  ✓ Copied public assets");
 
@@ -69,7 +67,7 @@ async function build(): Promise<void> {
     fs.copyFileSync(HLJS_THEME_SRC, path.join(OUT_DIR, "styles", "hljs.css"));
     console.log("  ✓ Copied syntax highlight theme");
   } else {
-    console.warn("  ⚠ highlight.js not found — run npm install first");
+    console.warn("  ⚠ highlight.js not found — run pnpm install first");
   }
 
   writeFile(path.join(OUT_DIR, "index.html"), renderIndex(posts, config));
@@ -94,17 +92,11 @@ async function build(): Promise<void> {
   }
   for (const [tag, tagPosts] of tagMap) {
     const tagDir = path.join(OUT_DIR, "tags", tag);
-    writeFile(
-      path.join(tagDir, "index.html"),
-      renderTag(tag, tagPosts, config),
-    );
+    writeFile(path.join(tagDir, "index.html"), renderTag(tag, tagPosts, config));
     console.log(`  ✓ tags/${tag}/`);
   }
 
-  writeFile(
-    path.join(OUT_DIR, "tags", "index.html"),
-    renderTagsIndex(tagMap, config),
-  );
+  writeFile(path.join(OUT_DIR, "tags", "index.html"), renderTagsIndex(tagMap, config));
   console.log("  ✓ tags/index.html");
 
   const categoryMap = new Map<string, Post[]>();
@@ -115,10 +107,7 @@ async function build(): Promise<void> {
   }
   for (const [category, catPosts] of categoryMap) {
     const catDir = path.join(OUT_DIR, "categories", category);
-    writeFile(
-      path.join(catDir, "index.html"),
-      renderCategory(category, catPosts, config),
-    );
+    writeFile(path.join(catDir, "index.html"), renderCategory(category, catPosts, config));
     console.log(`  ✓ categories/${category}/`);
   }
 
@@ -128,10 +117,7 @@ async function build(): Promise<void> {
   );
   console.log("  ✓ categories/index.html");
 
-  writeFile(
-    path.join(OUT_DIR, "timeline", "index.html"),
-    renderTimeline(posts, config),
-  );
+  writeFile(path.join(OUT_DIR, "timeline", "index.html"), renderTimeline(posts, config));
   console.log("  ✓ timeline/");
 
   const searchIndex: SearchIndexEntry[] = posts
@@ -146,10 +132,7 @@ async function build(): Promise<void> {
       dateFormatted: p.dateFormatted,
       readingTime: p.readingTime,
     }));
-  writeFile(
-    path.join(OUT_DIR, "search-index.json"),
-    JSON.stringify(searchIndex),
-  );
+  writeFile(path.join(OUT_DIR, "search-index.json"), JSON.stringify(searchIndex));
   writeFile(path.join(OUT_DIR, "search", "index.html"), renderSearch(config));
   console.log("  ✓ search/ + search-index.json");
 
@@ -162,8 +145,7 @@ async function build(): Promise<void> {
   console.log(`\n✅  Built in ${Date.now() - startMs}ms → dist/\n`);
 }
 
-const IS_WATCH =
-  process.argv.includes("--watch") || process.env["TSX_WATCH"] === "1";
+const IS_WATCH = process.argv.includes("--watch") || process.env["TSX_WATCH"] === "1";
 
 await build().catch(console.error);
 
