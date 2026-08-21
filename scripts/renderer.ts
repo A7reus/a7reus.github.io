@@ -174,12 +174,18 @@ function lightbox(): string {
   </script>`;
 }
 
+const tagHref = (base: string, tag: string): string =>
+  `${base}/tags/${encodeURIComponent(tag)}/`;
+
+const categoryHref = (base: string, category: string): string =>
+  `${base}/categories/${encodeURIComponent(category)}/`;
+
 function tagChip(tag: string, base: string): string {
-  return `<a href="${base}/tags/${tag}/" class="tag-chip">${escapeHtml(tag)}</a>`;
+  return `<a href="${tagHref(base, tag)}" class="tag-chip">${escapeHtml(tag)}</a>`;
 }
 
 function categoryChip(category: string, base: string): string {
-  return `<a href="${base}/categories/${category}/" class="category-chip">${escapeHtml(category)}</a>`;
+  return `<a href="${categoryHref(base, category)}" class="category-chip">${escapeHtml(category)}</a>`;
 }
 
 export function renderIndex(posts: Post[], config: SiteConfig): string {
@@ -367,7 +373,7 @@ export function renderTag(tag: string, posts: Post[], config: SiteConfig): strin
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  ${head({ title: `#${tag}`, description: `All posts tagged with ${tag}`, config, canonicalPath: `/tags/${tag}/` })}
+  ${head({ title: `#${tag}`, description: `All posts tagged with ${tag}`, config, canonicalPath: tagHref("", tag) })}
 </head>
 <body>
   ${navbar(config, base, "/tags/")}
@@ -534,7 +540,7 @@ export function renderTagsIndex(tagMap: Map<string, Post[]>, config: SiteConfig)
   const chips = sorted
     .map(([tag, posts]) => {
       const size = +(0.85 + (posts.length / maxCount) * 0.75).toFixed(2);
-      return `<a href="${base}/tags/${tag}/" class="tag-cloud-item" style="font-size:${size}rem" data-count="${posts.length}">${escapeHtml(tag)}<sup class="tag-cloud-count">${posts.length}</sup></a>`;
+      return `<a href="${tagHref(base, tag)}" class="tag-cloud-item" style="font-size:${size}rem" data-count="${posts.length}">${escapeHtml(tag)}<sup class="tag-cloud-count">${posts.length}</sup></a>`;
     })
     .join("\n");
 
@@ -542,7 +548,7 @@ export function renderTagsIndex(tagMap: Map<string, Post[]>, config: SiteConfig)
     .map(
       ([tag, posts]) => `
     <tr class="tags-table-row">
-      <td class="tags-table-name"><a href="${base}/tags/${tag}/" class="tag-chip">${escapeHtml(tag)}</a></td>
+      <td class="tags-table-name"><a href="${tagHref(base, tag)}" class="tag-chip">${escapeHtml(tag)}</a></td>
       <td class="tags-table-count">${posts.length}</td>
       <td class="tags-table-bar"><div class="tags-bar-track"><div class="tags-bar-fill" style="width:${Math.round((posts.length / maxCount) * 100)}%"></div></div></td>
       <td class="tags-table-posts">
@@ -596,7 +602,7 @@ export function renderCategoriesIndex(
     .map(([category, posts]) => {
       const recent = [...posts].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 3);
       return `
-    <a href="${base}/categories/${category}/" class="category-card" aria-label="${escapeHtml(category)}">
+    <a href="${categoryHref(base, category)}" class="category-card" aria-label="${escapeHtml(category)}">
       <div class="category-card-header">
         <span class="category-card-folder" aria-hidden="true">📁</span>
         <span class="category-card-name">${escapeHtml(category)}</span>
@@ -651,7 +657,7 @@ export function renderCategory(category: string, posts: Post[], config: SiteConf
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  ${head({ title: `${category} — Category`, description: `All posts in the ${category} category.`, config, canonicalPath: `/categories/${category}/` })}
+  ${head({ title: `${category} — Category`, description: `All posts in the ${category} category.`, config, canonicalPath: categoryHref("", category) })}
 </head>
 <body>
   ${navbar(config, base, "/categories/")}
@@ -785,7 +791,7 @@ export function renderSearch(config: SiteConfig): string {
       :'// no results for "'+query+'"';
     if(!hits.length){results.innerHTML='<p class="search-empty">No posts matched.</p>';return;}
     results.innerHTML=hits.map(function(p){
-      var tags=p.tags.map(function(t){return '<a href="${base}/tags/'+t+'/" class="tag-chip">'+esc(t)+'</a>';}).join('');
+      var tags=p.tags.map(function(t){return '<a href="${base}/tags/'+encodeURIComponent(t)+'/" class="tag-chip">'+esc(t)+'</a>';}).join('');
       return '<article class="post-card">'
         +'<div class="post-card-meta"><time>'+esc(p.dateFormatted)+'</time>'+(tags?'<div class="post-card-tags">'+tags+'</div>':'')+'</div>'
         +'<h2 class="post-card-title"><a href="${base}'+p.href+'">'+highlight(p.title,query)+'</a></h2>'
