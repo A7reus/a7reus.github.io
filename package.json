@@ -4,6 +4,9 @@
   "description": "A minimal static site generator for my personal blog",
   "type": "module",
   "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "concurrently --names \"build,css,serve\" --prefix-colors \"cyan,magenta,green\" \"tsx scripts/build.ts --watch\" \"tailwindcss -i src/styles/main.css -o dist/styles/main.css --watch\" \"serve dist -l 3000 --no-clipboard\"",
     "build": "tsx scripts/build.ts && tailwindcss -i src/styles/main.css -o dist/styles/main.css --minify",
