@@ -31,6 +31,7 @@
     "oxlint": "^1.18.0",
     "prettier": "^3.6.2",
     "serve": "^14.2.4",
+    "sharp": "^0.35.3",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"

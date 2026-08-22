@@ -92,6 +92,22 @@ function renderMath(html: string): string {
   return html;
 }
 
+const RASTER_SRC = /(<img\b[^>]*\bsrc=")(\/[^"]+?)\.(png|jpe?g)(")/gi;
+
+function swapRasterToWebp(html: string): string {
+  const blocks: string[] = [];
+  const masked = html.replace(/<pre>[\s\S]*?<\/pre>/gi, (m) => {
+    blocks.push(m);
+    return `\uE000IMGCODE${blocks.length - 1}\uE000`;
+  });
+  const swapped = masked.replace(
+    RASTER_SRC,
+    (_match, lead: string, pathNoExt: string, _ext: string, quote: string) =>
+      `${lead}${pathNoExt}.webp${quote}`,
+  );
+  return swapped.replace(/\uE000IMGCODE(\d+)\uE000/g, (_, i) => blocks[Number(i)]);
+}
+
 export function parsePost(filePath: string, fileContent: string): Post {
   const { data, content: rawContent } = matter(fileContent);
   const fm = data as Partial<PostFrontmatter>;
@@ -101,7 +117,7 @@ export function parsePost(filePath: string, fileContent: string): Post {
   if (Number.isNaN(date.getTime())) {
     throw new Error(`frontmatter 'date' is required and must be a valid date string`);
   }
-  const htmlContent = renderMath(marked.parse(rawContent) as string);
+  const htmlContent = swapRasterToWebp(renderMath(marked.parse(rawContent) as string));
 
   return {
     title: fm.title ?? "Untitled",

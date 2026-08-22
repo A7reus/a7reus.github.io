@@ -430,7 +430,7 @@ export function renderAbout(config: SiteConfig): string {
       <header class="about-hero">
         <div class="about-avatar" aria-hidden="true">
           <div class="avatar-placeholder">
-            <img src="${base}/about/avatar.jpg" alt="${escapeHtml(config.author)}" style="width:100%;height:100%;object-fit:cover;border-radius:4px;" />
+            <img src="${base}/about/avatar.webp" alt="${escapeHtml(config.author)}" style="width:100%;height:100%;object-fit:cover;border-radius:4px;" />
           </div>
           <div class="avatar-ring"></div>
         </div>

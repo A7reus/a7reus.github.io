@@ -6,6 +6,7 @@ A minimal, fast static site generator for my personal blog. It was inspired by [
 
 - **Markdown posts** with YAML frontmatter
 - **Syntax highlighting** via highlight.js (GitHub Dark Dimmed theme)
+- **Image pipeline** — raster images get optimized WebP variants at build time (sharp); post HTML is rewritten automatically, originals kept as fallback
 - **Tailwind CSS v4** with `@tailwindcss/typography` for pretty prose
 - **Auto-extracted metadata** — title, date, tags, author, description, reading time
 - **Categories** — automatically generated from posts' metadata
@@ -141,6 +142,10 @@ export function getSiteConfig(): SiteConfig {
 ```
 
 `baseUrl` prefixes internal links (leave empty for root-relative URLs); `siteUrl` is the absolute origin used for metadata like `<link rel="canonical">`.
+
+### Images
+
+Drop images in `public/<post-slug>/` and reference them as usual (`![alt](/post-slug/1.png)`). At build time every `.png`/`.jpg` under `public/` gets a WebP sibling generated with [sharp](https://sharp.pixelplumbing.com/) (max width 1920px, quality 80), and image tags in posts are rewritten to use it. The original file is still copied, so nothing breaks if you hotlink it directly. Variants are cached by mtime — unchanged images aren't re-encoded on rebuilds.
 
 ### Styles
 

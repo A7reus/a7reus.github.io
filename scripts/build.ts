@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { glob } from "glob";
 import chokidar from "chokidar";
+import sharp from "sharp";
 import { parsePost } from "./parser.ts";
 import {
   renderIndex,
@@ -34,6 +35,50 @@ const HLJS_THEME_SRC = path.join(
 
 const IS_WATCH = process.argv.includes("--watch") || process.env["TSX_WATCH"] === "1";
 const IS_DEV = IS_WATCH || process.env["NODE_ENV"] === "development";
+
+const RASTER_EXT = /\.(png|jpe?g)$/i;
+const MAX_IMAGE_WIDTH = 1920;
+
+function collectRasters(dir: string, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) collectRasters(full, out);
+    else if (RASTER_EXT.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+async function optimizeImages(): Promise<number> {
+  const images = collectRasters(OUT_DIR);
+  let generated = 0;
+  let next = 0;
+
+  async function worker(): Promise<void> {
+    while (next < images.length) {
+      const src = images[next++];
+      const out = src.replace(RASTER_EXT, ".webp");
+      try {
+        const origin = path.join(PUBLIC_DIR, path.relative(OUT_DIR, src));
+        const originMs = fs.existsSync(origin) ? fs.statSync(origin).mtimeMs : 0;
+        if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= originMs) {
+          continue;
+        }
+        const img = sharp(src, { failOn: "none" }).rotate();
+        const meta = await img.metadata();
+        if (meta.width && meta.width > MAX_IMAGE_WIDTH) {
+          img.resize({ width: MAX_IMAGE_WIDTH, withoutEnlargement: true });
+        }
+        await img.webp({ quality: 80 }).toFile(out);
+        generated++;
+      } catch (err) {
+        console.warn(`  ⚠ Failed to optimize ${path.relative(ROOT, src)}:`, err);
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(8, images.length) }, () => worker()));
+  return generated;
+}
 
 async function loadPosts(strict: boolean): Promise<Post[]> {
   const mdFiles = await glob("**/*.md", { cwd: CONTENT_DIR, absolute: true });
@@ -71,6 +116,11 @@ async function build(): Promise<void> {
 
   copyDir(PUBLIC_DIR, OUT_DIR);
   console.log("  ✓ Copied public assets");
+
+  const optimized = await optimizeImages();
+  console.log(
+    optimized > 0 ? `  ✓ Generated ${optimized} WebP variant(s)` : "  ✓ WebP variants up to date",
+  );
 
   if (fs.existsSync(HLJS_THEME_SRC)) {
     fs.copyFileSync(HLJS_THEME_SRC, path.join(OUT_DIR, "styles", "hljs.css"));
