@@ -6,14 +6,27 @@ function head({
   description,
   config,
   canonicalPath = "/",
+  post,
 }: {
   title: string;
   description: string;
   config: SiteConfig;
   canonicalPath?: string;
+  post?: Post;
 }): string {
   const fullTitle = title === config.title ? title : `${title} — ${config.title}`;
   const base = config.baseUrl;
+  const siteUrl = config.siteUrl.replace(/\/$/, "");
+  const ogUrl = `${siteUrl}${canonicalPath}`;
+  // Generic social preview; replaced by per-post cards in a later iteration
+  const ogImage = `${siteUrl}/about/avatar.webp`;
+
+  const articleMeta = post
+    ? `
+  <meta property="article:published_time" content="${post.date.toISOString()}" />
+  <meta property="article:author" content="${escapeHtml(post.author)}" />
+${post.tags.map((t) => `  <meta property="article:tag" content="${escapeHtml(t)}" />`).join("\n")}`
+    : "";
 
   return `<meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,7 +35,11 @@ function head({
   <meta name="google-site-verification" content="_NeOe3tsrn4I0e3sEn42AVRHLhLtbBxxDiCpNXEuo-o" />
   <meta property="og:title" content="${escapeHtml(fullTitle)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="${post ? "article" : "website"}" />
+  <meta property="og:url" content="${ogUrl}" />
+  <meta property="og:image" content="${ogImage}" />
+${articleMeta}
+  <meta name="twitter:card" content="summary" />
   <title>${escapeHtml(fullTitle)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -184,6 +201,23 @@ const tagHref = (base: string, tag: string): string => `${base}/tags/${encodeURI
 const categoryHref = (base: string, category: string): string =>
   `${base}/categories/${encodeURIComponent(category)}/`;
 
+function jsonLd(post: Post, config: SiteConfig): string {
+  const siteUrl = config.siteUrl.replace(/\/$/, "");
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.description,
+    image: `${siteUrl}/about/avatar.webp`,
+    datePublished: post.date.toISOString(),
+    author: { "@type": "Person", name: post.author },
+    url: `${siteUrl}${post.href}`,
+    mainEntityOfPage: `${siteUrl}${post.href}`,
+  };
+  // "<" escaped so a title can never terminate the script block early
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 function giscus(post: Post, config: SiteConfig): string {
   const c = config.comments;
   if (!c?.repoId || !c?.categoryId) return "";
@@ -311,8 +345,9 @@ export function renderPost(post: Post, config: SiteConfig, related: Post[] = [])
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(post.lang)}">
 <head>
-  ${head({ title: post.title, description: post.description, config, canonicalPath: post.href })}
+  ${head({ title: post.title, description: post.description, config, canonicalPath: post.href, post })}
   ${post.hasMath ? `<link rel="stylesheet" href="${base}/styles/katex/katex.min.css" />` : ""}
+  <script type="application/ld+json">${jsonLd(post, config)}</script>
 </head>
 <body>
   ${navbar(config, base, post.href)}
