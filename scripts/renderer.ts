@@ -19,6 +19,7 @@ function head({
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="${escapeHtml(description)}" />
   <meta name="author" content="${escapeHtml(config.author)}" />
+  <meta name="google-site-verification" content="_NeOe3tsrn4I0e3sEn42AVRHLhLtbBxxDiCpNXEuo-o" />
   <meta property="og:title" content="${escapeHtml(fullTitle)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:type" content="website" />
