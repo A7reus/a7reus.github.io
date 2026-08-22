@@ -6,6 +6,7 @@ A minimal, fast static site generator for my personal blog. It was inspired by [
 
 - **Markdown posts** with YAML frontmatter
 - **Atom feed** — `feed.xml` with auto-discovery (`<link rel="alternate">`), drafts excluded
+- **SEO basics** — `sitemap.xml` (posts, tags, categories) and `robots.txt` generated at build time
 - **Syntax highlighting** via highlight.js (GitHub Dark Dimmed theme)
 - **Image pipeline** — raster images get optimized WebP variants at build time (sharp); post HTML is rewritten automatically, originals pruned from the output
 - **Tailwind CSS v4** with `@tailwindcss/typography` for pretty prose

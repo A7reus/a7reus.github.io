@@ -951,3 +951,46 @@ ${entries}
 </feed>
 `;
 }
+
+export function renderSitemap(posts: Post[], config: SiteConfig): string {
+  const siteUrl = config.siteUrl.replace(/\/$/, "");
+  const published = posts.filter((p) => !p.draft);
+
+  const urls: { loc: string; lastmod?: string }[] = [
+    { loc: `${siteUrl}/` },
+    ...published.map((p) => ({
+      loc: `${siteUrl}${p.href}`,
+      lastmod: p.date.toISOString().slice(0, 10),
+    })),
+    { loc: `${siteUrl}/tags/` },
+    ...[...new Set(published.flatMap((p) => p.tags))].map((tag) => ({
+      loc: `${siteUrl}${tagHref("", tag)}`,
+    })),
+    { loc: `${siteUrl}/categories/` },
+    ...[...new Set(published.map((p) => p.category))].map((category) => ({
+      loc: `${siteUrl}${categoryHref("", category)}`,
+    })),
+    { loc: `${siteUrl}/timeline/` },
+    { loc: `${siteUrl}/about/` },
+  ];
+
+  return `<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    ({ loc, lastmod }) => `  <url>
+    <loc>${escapeXml(loc)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}
+  </url>`,
+  )
+  .join("\n")}
+</urlset>
+`;
+}
+
+export function renderRobots(config: SiteConfig): string {
+  return `User-agent: *
+Allow: /
+
+Sitemap: ${config.siteUrl.replace(/\/$/, "")}/sitemap.xml
+`;
+}

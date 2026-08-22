@@ -15,6 +15,8 @@ import {
   renderTimeline,
   renderSearch,
   renderFeed,
+  renderSitemap,
+  renderRobots,
   render404,
   renderAbout,
 } from "./renderer.ts";
@@ -223,6 +225,11 @@ async function build(): Promise<void> {
     ),
   );
   console.log("  ✓ feed.xml");
+
+  const published = posts.filter((p) => !p.draft);
+  writeFile(path.join(OUT_DIR, "sitemap.xml"), renderSitemap(published, config));
+  writeFile(path.join(OUT_DIR, "robots.txt"), renderRobots(config));
+  console.log("  ✓ sitemap.xml + robots.txt");
 
   writeFile(path.join(OUT_DIR, "about", "index.html"), renderAbout(config));
   console.log("  ✓ about/");
