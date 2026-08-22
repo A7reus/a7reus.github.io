@@ -14,6 +14,7 @@ import {
   renderCategory,
   renderTimeline,
   renderSearch,
+  renderFeed,
   render404,
   renderAbout,
 } from "./renderer.ts";
@@ -210,6 +211,15 @@ async function build(): Promise<void> {
   writeFile(path.join(OUT_DIR, "search-index.json"), JSON.stringify(searchIndex));
   writeFile(path.join(OUT_DIR, "search", "index.html"), renderSearch(config));
   console.log("  ✓ search/ + search-index.json");
+
+  writeFile(
+    path.join(OUT_DIR, "feed.xml"),
+    renderFeed(
+      posts.filter((p) => !p.draft),
+      config,
+    ),
+  );
+  console.log("  ✓ feed.xml");
 
   writeFile(path.join(OUT_DIR, "about", "index.html"), renderAbout(config));
   console.log("  ✓ about/");
