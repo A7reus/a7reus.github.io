@@ -265,10 +265,27 @@ export function renderIndex(posts: Post[], config: SiteConfig): string {
 </html>`;
 }
 
-export function renderPost(post: Post, config: SiteConfig): string {
+export function renderPost(post: Post, config: SiteConfig, related: Post[] = []): string {
   const base = config.baseUrl;
   const headings = extractHeadings(post.htmlContent);
   const htmlWithIds = injectHeadingIds(post.htmlContent);
+
+  const relatedSection =
+    related.length > 0
+      ? `<aside class="related-posts" aria-label="Related posts">
+          <p class="related-label">// keep_reading</p>
+          <ul class="related-list">
+            ${related
+              .map(
+                (p) => `<li class="related-item">
+              <a href="${base}${p.href}" class="related-title">${escapeHtml(p.title)}</a>
+              <time class="related-date" datetime="${p.date.toISOString()}">${p.dateFormatted}</time>
+            </li>`,
+              )
+              .join("\n")}
+          </ul>
+        </aside>`
+      : "";
 
   const tocItems = headings
     .map(
@@ -342,6 +359,7 @@ export function renderPost(post: Post, config: SiteConfig): string {
           });
         })();
         </script>
+        ${relatedSection}
         <footer class="post-footer">
           <a href="${base}/" class="back-link">← all posts</a>
           <div class="post-footer-chips">

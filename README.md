@@ -12,6 +12,7 @@ A minimal, fast static site generator for my personal blog. It was inspired by [
 - **Auto-extracted metadata** — title, date, tags, author, description, reading time
 - **Categories** — automatically generated from posts' metadata
 - **Tags** — automatically generated from posts' metadata
+- **Related posts** — up to three, scored by shared category and tags
 - **GitHub Pages ready** — includes a CI/CD workflow
 
 ## Project Structure

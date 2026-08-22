@@ -18,7 +18,7 @@ import {
   render404,
   renderAbout,
 } from "./renderer.ts";
-import { getSiteConfig, ensureDir, writeFile, copyDir } from "../utils/lib.ts";
+import { getSiteConfig, ensureDir, writeFile, copyDir, getRelatedPosts } from "../utils/lib.ts";
 import type { Post, SearchIndexEntry } from "./types.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -155,7 +155,10 @@ async function build(): Promise<void> {
       continue;
     }
     const postDir = path.join(OUT_DIR, "posts", post.slug);
-    writeFile(path.join(postDir, "index.html"), renderPost(post, config));
+    writeFile(
+      path.join(postDir, "index.html"),
+      renderPost(post, config, getRelatedPosts(post, posts)),
+    );
     console.log(`  ✓ posts/${post.slug}/`);
   }
 
