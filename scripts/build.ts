@@ -48,7 +48,7 @@ function collectRasters(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-async function optimizeImages(): Promise<number> {
+async function optimizeImages(): Promise<{ generated: number; pruned: number }> {
   const images = collectRasters(OUT_DIR);
   let generated = 0;
   let next = 0;
@@ -77,7 +77,17 @@ async function optimizeImages(): Promise<number> {
   }
 
   await Promise.all(Array.from({ length: Math.min(8, images.length) }, () => worker()));
-  return generated;
+
+  let pruned = 0;
+  for (const src of images) {
+    const origin = path.join(PUBLIC_DIR, path.relative(OUT_DIR, src));
+    const hasWebp = fs.existsSync(src.replace(RASTER_EXT, ".webp"));
+    if (hasWebp || !fs.existsSync(origin)) {
+      fs.unlinkSync(src);
+      pruned++;
+    }
+  }
+  return { generated, pruned };
 }
 
 async function loadPosts(strict: boolean): Promise<Post[]> {
@@ -116,12 +126,8 @@ async function build(): Promise<void> {
 
   copyDir(PUBLIC_DIR, OUT_DIR);
   console.log("  ✓ Copied public assets");
-
-  const optimized = await optimizeImages();
-  console.log(
-    optimized > 0 ? `  ✓ Generated ${optimized} WebP variant(s)` : "  ✓ WebP variants up to date",
-  );
-
+  const { generated, pruned } = await optimizeImages();
+  console.log(`  ✓ WebP: ${generated} generated, ${pruned} original(s) pruned from dist`);
   if (fs.existsSync(HLJS_THEME_SRC)) {
     fs.copyFileSync(HLJS_THEME_SRC, path.join(OUT_DIR, "styles", "hljs.css"));
     console.log("  ✓ Copied syntax highlight theme");

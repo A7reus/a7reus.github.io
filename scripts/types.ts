@@ -29,6 +29,13 @@ export type Post = {
   excerpt: string;
 };
 
+export type GiscusConfig = {
+  repo: string;
+  repoId: string;
+  category: string;
+  categoryId: string;
+};
+
 export type SiteConfig = {
   title: string;
   description: string;
@@ -41,6 +48,7 @@ export type SiteConfig = {
     linkedin?: string;
     email?: string;
   };
+  comments?: GiscusConfig;
 };
 
 export type SearchIndexEntry = {

@@ -15,6 +15,12 @@ export function getSiteConfig(): SiteConfig {
       linkedin: "https://www.linkedin.com/in/anindya-saha-81298a357/",
       email: "an1ndya@proton.me",
     },
+    comments: {
+      repo: "A7reus/a7reus.github.io",
+      repoId: "R_kgDORualMg",
+      category: "Announcements",
+      categoryId: "DIC_kwDORualMs4DD803",
+    },
   };
 }
 

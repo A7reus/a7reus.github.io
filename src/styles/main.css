@@ -1822,6 +1822,27 @@ body.lightbox-open {
   overflow: hidden;
 }
 
+/* Comments (giscus) */
+.comments {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.comments-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-cyan);
+  margin: 0 0 1rem;
+}
+
+.comments .giscus {
+  margin-top: 0.5rem;
+}
+
 .lightbox {
   position: fixed;
   inset: 0;

@@ -178,6 +178,32 @@ const tagHref = (base: string, tag: string): string => `${base}/tags/${encodeURI
 const categoryHref = (base: string, category: string): string =>
   `${base}/categories/${encodeURIComponent(category)}/`;
 
+function giscus(post: Post, config: SiteConfig): string {
+  const c = config.comments;
+  if (!c?.repoId || !c?.categoryId) return "";
+  const lang = ["en", "ja"].includes(post.lang) ? post.lang : "en";
+
+  return `<section class="comments" aria-label="Comments">
+        <p class="comments-label">// comments</p>
+        <script src="https://giscus.app/client.js"
+          data-repo="${escapeHtml(c.repo)}"
+          data-repo-id="${escapeHtml(c.repoId)}"
+          data-category="${escapeHtml(c.category)}"
+          data-category-id="${escapeHtml(c.categoryId)}"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="transparent_dark"
+          data-lang="${lang}"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+        </script>
+      </section>`;
+}
+
 function tagChip(tag: string, base: string): string {
   return `<a href="${tagHref(base, tag)}" class="tag-chip">${escapeHtml(tag)}</a>`;
 }
@@ -318,6 +344,7 @@ export function renderPost(post: Post, config: SiteConfig): string {
             ${post.tags.map((t) => tagChip(t, base)).join("")}
           </div>
         </footer>
+        ${giscus(post, config)}
       </article>
       ${toc}
     </div>

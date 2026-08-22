@@ -6,7 +6,7 @@ A minimal, fast static site generator for my personal blog. It was inspired by [
 
 - **Markdown posts** with YAML frontmatter
 - **Syntax highlighting** via highlight.js (GitHub Dark Dimmed theme)
-- **Image pipeline** — raster images get optimized WebP variants at build time (sharp); post HTML is rewritten automatically, originals kept as fallback
+- **Image pipeline** — raster images get optimized WebP variants at build time (sharp); post HTML is rewritten automatically, originals pruned from the output
 - **Tailwind CSS v4** with `@tailwindcss/typography` for pretty prose
 - **Auto-extracted metadata** — title, date, tags, author, description, reading time
 - **Categories** — automatically generated from posts' metadata
@@ -145,7 +145,18 @@ export function getSiteConfig(): SiteConfig {
 
 ### Images
 
-Drop images in `public/<post-slug>/` and reference them as usual (`![alt](/post-slug/1.png)`). At build time every `.png`/`.jpg` under `public/` gets a WebP sibling generated with [sharp](https://sharp.pixelplumbing.com/) (max width 1920px, quality 80), and image tags in posts are rewritten to use it. The original file is still copied, so nothing breaks if you hotlink it directly. Variants are cached by mtime — unchanged images aren't re-encoded on rebuilds.
+Drop images in `public/<post-slug>/` and reference them as usual (`![alt](/post-slug/1.png)`). At build time every `.png`/`.jpg` under `public/` gets a WebP sibling generated with [sharp](https://sharp.pixelplumbing.com/) (max width 1920px, quality 80), image tags in posts are rewritten to use it, and the original is removed from `dist/` — an original is only kept if its WebP encoding failed. Variants are cached by mtime — unchanged images aren't re-encoded on rebuilds. Keep in mind direct links to old `.png`/`.jpg` URLs will no longer resolve.
+
+### Comments (giscus)
+
+Comments are powered by [giscus](https://giscus.app/) (GitHub Discussions) and appear at the bottom of every post. To enable them:
+
+1. Make sure your repo is **public** and has **Discussions** enabled (Settings → General → Features)
+2. Install the [giscus app](https://github.com/apps/giscus)
+3. Pick a Discussion category — `Announcements` is recommended so only you can open threads
+4. Fill in the IDs from [giscus.app](https://giscus.app/) in `getSiteConfig()` (`utils/lib.ts`): `repoId` and `categoryId`
+
+Until both IDs are set, the comments section stays hidden.
 
 ### Styles
 
