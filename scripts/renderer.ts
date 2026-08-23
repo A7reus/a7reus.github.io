@@ -18,8 +18,8 @@ function head({
   const base = config.baseUrl;
   const siteUrl = config.siteUrl.replace(/\/$/, "");
   const ogUrl = `${siteUrl}${canonicalPath}`;
-  // Generic social preview; replaced by per-post cards in a later iteration
-  const ogImage = `${siteUrl}/about/avatar.webp`;
+  // Posts get a generated title card; static pages fall back to the avatar
+  const ogImage = post ? `${ogUrl}card.png` : `${siteUrl}/about/avatar.webp`;
 
   const articleMeta = post
     ? `
@@ -39,7 +39,7 @@ ${post.tags.map((t) => `  <meta property="article:tag" content="${escapeHtml(t)}
   <meta property="og:url" content="${ogUrl}" />
   <meta property="og:image" content="${ogImage}" />
 ${articleMeta}
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="${post ? "summary_large_image" : "summary"}" />
   <title>${escapeHtml(fullTitle)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -208,7 +208,7 @@ function jsonLd(post: Post, config: SiteConfig): string {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    image: `${siteUrl}/about/avatar.webp`,
+    image: post ? `${siteUrl}${post.href}card.png` : `${siteUrl}/about/avatar.webp`,
     datePublished: post.date.toISOString(),
     author: { "@type": "Person", name: post.author },
     url: `${siteUrl}${post.href}`,
@@ -1028,5 +1028,63 @@ export function renderRobots(config: SiteConfig): string {
 Allow: /
 
 Sitemap: ${config.siteUrl.replace(/\/$/, "")}/sitemap.xml
+`;
+}
+
+function wrapTitle(text: string, maxChars: number, maxLines: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxChars && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  let last = kept[maxLines - 1];
+  while (`${last}…`.length > maxChars && last.includes(" ")) {
+    last = last.slice(0, last.lastIndexOf(" "));
+  }
+  kept[maxLines - 1] = `${last.trim()}…`;
+  return kept;
+}
+
+export function renderSocialCard(post: Post, config: SiteConfig): string {
+  const MONO = "'JetBrains Mono','DejaVu Sans Mono',monospace";
+  const SERIF = "'Fraunces','DejaVu Serif',serif";
+  const dateShort = post.date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  const lines = wrapTitle(post.title, 30, 3)
+    .map(
+      (line, i) =>
+        `<text x="80" y="${304 + i * 72}" font-family="${SERIF}" font-size="54" font-weight="700" fill="#dcdcf0">${escapeXml(line)}</text>`,
+    )
+    .join("\n  ");
+
+  return `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#00b8cc" opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#161622"/>
+  <rect width="1200" height="630" fill="url(#scan)"/>
+  <rect x="28" y="28" width="1144" height="574" fill="none" stroke="#2a2a40" stroke-width="2"/>
+  <text x="80" y="140" font-family="${MONO}" font-size="28" letter-spacing="8" fill="#00b8cc">// post</text>
+  <text x="1120" y="140" text-anchor="end" font-family="${MONO}" font-size="26" fill="#9494b8">${dateShort}</text>
+  ${lines}
+  <text x="80" y="562" font-family="${MONO}" font-size="26" fill="#5a5a7a">${escapeXml(post.author)}</text>
+  <text x="1120" y="562" text-anchor="end" font-family="${MONO}" font-size="26"><tspan fill="#00b8cc">[</tspan><tspan fill="#dcdcf0">${escapeXml(config.title)}</tspan><tspan fill="#00b8cc">]</tspan></text>
+</svg>
 `;
 }

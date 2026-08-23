@@ -17,11 +17,12 @@ import {
   renderFeed,
   renderSitemap,
   renderRobots,
+  renderSocialCard,
   render404,
   renderAbout,
 } from "./renderer.ts";
 import { getSiteConfig, ensureDir, writeFile, copyDir, getRelatedPosts } from "../utils/lib.ts";
-import type { Post, SearchIndexEntry } from "./types.ts";
+import type { Post, SearchIndexEntry, SiteConfig } from "./types.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -91,6 +92,17 @@ async function optimizeImages(): Promise<{ generated: number; pruned: number }> 
     }
   }
   return { generated, pruned };
+}
+
+async function renderSocialCards(posts: Post[], config: SiteConfig): Promise<number> {
+  const targets = posts.filter((p) => IS_DEV || !p.draft);
+  for (const post of targets) {
+    const svg = Buffer.from(renderSocialCard(post, config));
+    await sharp(svg)
+      .png()
+      .toFile(path.join(OUT_DIR, "posts", post.slug, "card.png"));
+  }
+  return targets.length;
 }
 
 async function loadPosts(strict: boolean): Promise<Post[]> {
@@ -163,6 +175,9 @@ async function build(): Promise<void> {
     );
     console.log(`  ✓ posts/${post.slug}/`);
   }
+
+  const cards = await renderSocialCards(posts, config);
+  console.log(`  ✓ ${cards} social card(s)`);
 
   const tagMap = new Map<string, Post[]>();
   for (const post of posts.filter((p) => !p.draft)) {
