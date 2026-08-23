@@ -41,7 +41,7 @@ function extractExcerpt(markdown: string, maxLength = 200): string {
     .trim();
 
   if (plain.length <= maxLength) return plain;
-  return plain.slice(0, maxLength).replace(/\s\w+$/, "") + "…";
+  return plain.slice(0, maxLength).replace(/\s\w+$/, "") + "...";
 }
 
 function formatDate(date: Date): string {

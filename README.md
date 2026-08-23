@@ -1,48 +1,48 @@
 # What is this?
 
-A minimal, fast static site generator for my personal blog. It was inspired by [Hugo](https://gohugo.io/), built with TypeScript (run via tsx) and Tailwind CSS v4 — no framework, just template functions writing HTML files.
+A minimal, fast static site generator for my personal blog. It was inspired by [Hugo](https://gohugo.io/), built with TypeScript (run via tsx) and Tailwind CSS v4: no framework, just template functions writing HTML files.
 
 ## Features
 
 - **Markdown posts** with YAML frontmatter
-- **Atom feed** — `feed.xml` with auto-discovery (`<link rel="alternate">`), drafts excluded
-- **SEO basics** — `sitemap.xml` (posts, tags, categories) and `robots.txt` generated at build time
-- **Rich social + search metadata** — complete OpenGraph/Twitter tags (`og:type="article"`, `article:*`, Twitter cards) and JSON-LD `BlogPosting` structured data on every post
-- **Generated social cards** — each post gets a 1200×630 title card rendered at build time (SVG → sharp), used as its share preview
+- **Atom feed**: `feed.xml` with auto-discovery (`<link rel="alternate">`), drafts excluded
+- **SEO basics**: `sitemap.xml` (posts, tags, categories) and `robots.txt` generated at build time
+- **Rich social + search metadata**: complete OpenGraph/Twitter tags (`og:type="article"`, `article:*`, Twitter cards) and JSON-LD `BlogPosting` structured data on every post
+- **Generated social cards**: each post gets a 1200x630 title card rendered at build time (SVG via sharp), used as its share preview
 - **Syntax highlighting** via highlight.js (GitHub Dark Dimmed theme)
-- **Image pipeline** — raster images get optimized WebP variants at build time (sharp); post HTML is rewritten automatically, originals pruned from the output
+- **Image pipeline**: raster images get optimized WebP variants at build time (sharp); post HTML is rewritten automatically, originals pruned from the output
 - **Tailwind CSS v4** with `@tailwindcss/typography` for pretty prose
-- **Auto-extracted metadata** — title, date, tags, author, description, reading time
-- **Categories** — automatically generated from posts' metadata
-- **Tags** — automatically generated from posts' metadata
-- **Related posts** — up to three, scored by shared category and tags
-- **GitHub Pages ready** — includes a CI/CD workflow
+- **Auto-extracted metadata**: title, date, tags, author, description, reading time
+- **Categories**: automatically generated from posts' metadata
+- **Tags**: automatically generated from posts' metadata
+- **Related posts**: up to three, scored by shared category and tags
+- **GitHub Pages ready**: includes a CI/CD workflow
 
 ## Project Structure
 
 ```
 my-blog/
-├── content/
-│   └── posts/          <- blog markdowns
-├── scripts/
-│   ├── types.ts        <- shared TS types
-│   ├── parser.ts       <- markdown + frontmatter parser
-│   ├── renderer.ts     <- HTML template functions
-│   └── build.ts        <- build orchestrator (dev + prod)
-├── utils/
-│   └── lib.ts          <- site config + shared helpers
-├── src/
-│   └── styles/
-│       └── main.css    <- tailwind entry + all custom CSS (mostly not written by me)
-├── public/             <- static assets copied as-is to dist/
-├── dist/               <- generated output (not meant to be edited manually)
-├── .github/
-│   └── workflows/
-│       └── deploy.yml  <- GitHub Actions CI/CD
-├── .oxlintrc.json      <- oxlint configuration
-├── .prettierrc.json    <- Prettier configuration
-├── package.json        <- dependencies (managed with pnpm)
-└── tsconfig.json       <- TS configuration
+|-- content/
+|   `-- posts/          <- blog markdowns
+|-- scripts/
+|   |-- types.ts        <- shared TS types
+|   |-- parser.ts       <- markdown + frontmatter parser
+|   |-- renderer.ts     <- HTML template functions
+|   `-- build.ts        <- build orchestrator (dev + prod)
+|-- utils/
+|   `-- lib.ts          <- site config + shared helpers
+|-- src/
+|   `-- styles/
+|   `-- main.css    <- tailwind entry + all custom CSS (mostly not written by me)
+|-- public/             <- static assets copied as-is to dist/
+|-- dist/               <- generated output (not meant to be edited manually)
+|-- .github/
+|   `-- workflows/
+|   `-- deploy.yml  <- GitHub Actions CI/CD
+|-- .oxlintrc.json      <- oxlint configuration
+|-- .prettierrc.json    <- Prettier configuration
+|-- package.json        <- dependencies (managed with pnpm)
+`-- tsconfig.json       <- TS configuration
 ```
 
 ## Getting Started
@@ -63,9 +63,9 @@ pnpm dev
 
 This starts three concurrent processes:
 
-- **build watcher** — rebuilds HTML when markdown or templates change
-- **CSS watcher** — rebuilds Tailwind CSS on source change
-- **local server** — serves `dist/` at http://localhost:3000
+- **build watcher**: rebuilds HTML when markdown or templates change
+- **CSS watcher**: rebuilds Tailwind CSS on source change
+- **local server**: serves `dist/` at http://localhost:3000
 
 ### 3. Production build
 
@@ -150,15 +150,15 @@ export function getSiteConfig(): SiteConfig {
 
 ### Images
 
-Drop images in `public/<post-slug>/` and reference them as usual (`![alt](/post-slug/1.png)`). At build time every `.png`/`.jpg` under `public/` gets a WebP sibling generated with [sharp](https://sharp.pixelplumbing.com/) (max width 1920px, quality 80), image tags in posts are rewritten to use it, and the original is removed from `dist/` — an original is only kept if its WebP encoding failed. Variants are cached by mtime — unchanged images aren't re-encoded on rebuilds. Keep in mind direct links to old `.png`/`.jpg` URLs will no longer resolve.
+Drop images in `public/<post-slug>/` and reference them as usual (`![alt](/post-slug/1.png)`). At build time every `.png`/`.jpg` under `public/` gets a WebP sibling generated with [sharp](https://sharp.pixelplumbing.com/) (max width 1920px, quality 80), image tags in posts are rewritten to use it, and the original is removed from `dist/`; an original is only kept if its WebP encoding failed. Variants are cached by mtime, so unchanged images aren't re-encoded on rebuilds. Keep in mind direct links to old `.png`/`.jpg` URLs will no longer resolve.
 
 ### Comments (giscus)
 
 Comments are powered by [giscus](https://giscus.app/) (GitHub Discussions) and appear at the bottom of every post. To enable them:
 
-1. Make sure your repo is **public** and has **Discussions** enabled (Settings → General → Features)
+1. Make sure your repo is **public** and has **Discussions** enabled (Settings > General > Features)
 2. Install the [giscus app](https://github.com/apps/giscus)
-3. Pick a Discussion category — `Announcements` is recommended so only you can open threads
+3. Pick a Discussion category: `Announcements` is recommended so only you can open threads
 4. Fill in the IDs from [giscus.app](https://giscus.app/) in `getSiteConfig()` (`utils/lib.ts`): `repoId` and `categoryId`
 
 Until both IDs are set, the comments section stays hidden.
@@ -193,6 +193,6 @@ writeFile(path.join(OUT_DIR, "uses", "index.html"), renderUses(config));
 
 ## Tooling
 
-- **pnpm** — package manager, pinned via the `packageManager` field in `package.json` (Corepack picks it up automatically)
-- **oxlint** — linter, configured in `.oxlintrc.json`
-- **Prettier** — formatter, configured in `.prettierrc.json`; ignores `dist/`, `public/`, and post markdown (see `.prettierignore`)
+- **pnpm**: package manager, pinned via the `packageManager` field in `package.json` (Corepack picks it up automatically)
+- **oxlint**: linter, configured in `.oxlintrc.json`
+- **Prettier**: formatter, configured in `.prettierrc.json`; ignores `dist/`, `public/`, and post markdown (see `.prettierignore`)

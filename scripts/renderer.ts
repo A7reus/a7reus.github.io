@@ -14,7 +14,7 @@ function head({
   canonicalPath?: string;
   post?: Post;
 }): string {
-  const fullTitle = title === config.title ? title : `${title} — ${config.title}`;
+  const fullTitle = title === config.title ? title : `${title} - ${config.title}`;
   const base = config.baseUrl;
   const siteUrl = config.siteUrl.replace(/\/$/, "");
   const ogUrl = `${siteUrl}${canonicalPath}`;
@@ -273,7 +273,7 @@ export function renderIndex(posts: Post[], config: SiteConfig): string {
         <p class="post-card-description">${escapeHtml(post.description)}</p>
         <div class="post-card-footer">
           <span class="reading-time">${post.readingTime} min read</span>
-          <a href="${base}${post.href}" class="read-link" aria-label="Read ${escapeHtml(post.title)}">read →</a>
+          <a href="${base}${post.href}" class="read-link" aria-label="Read ${escapeHtml(post.title)}">read -&gt;</a>
         </div>
       </article>`,
     )
@@ -397,7 +397,7 @@ export function renderPost(post: Post, config: SiteConfig, related: Post[] = [])
         </script>
         ${relatedSection}
         <footer class="post-footer">
-          <a href="${base}/" class="back-link">← all posts</a>
+          <a href="${base}/" class="back-link">&lt;- all posts</a>
           <div class="post-footer-chips">
             ${categoryChip(post.category, base)}
             ${post.tags.map((t) => tagChip(t, base)).join("")}
@@ -469,7 +469,7 @@ export function renderTag(tag: string, posts: Post[], config: SiteConfig): strin
       <p class="index-subline">${sorted.length} post${sorted.length === 1 ? "" : "s"}</p>
     </div>
     <div class="post-list">${items}</div>
-    <a href="${base}/tags/" class="back-link back-link--spaced">← all tags</a>
+    <a href="${base}/tags/" class="back-link back-link--spaced">&lt;- all tags</a>
   </main>
   ${footer(config)}
 </body>
@@ -481,7 +481,7 @@ export function render404(config: SiteConfig): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  ${head({ title: "404 — Not Found", description: "This page does not exist.", config, canonicalPath: "/404" })}
+  ${head({ title: "404 - Not Found", description: "This page does not exist.", config, canonicalPath: "/404" })}
 </head>
 <body>
   ${navbar(config, base, "")}
@@ -490,7 +490,7 @@ export function render404(config: SiteConfig): string {
       <span class="error-code">404</span>
       <h1 class="error-title">page_not_found<span class="cursor-blink">_</span></h1>
         <p class="error-body">
-          <a href="${base}/" class="back-link">← go home</a>
+          <a href="${base}/" class="back-link">&lt;- go home</a>
         </p>
       </div>
   </main>
@@ -601,7 +601,7 @@ GwwACgkQ0CfOouK7gd2FxAEAuDZuBpIAugnwzdXU/EghoG+k+ky0T4sgWK0WOgDI
         <h2 class="about-section-title"><span class="about-section-num">05.</span> contact</h2>
         <div class="about-section-body prose">
           <p>Best way to reach me is by email. I try to reply to everyone.</p>
-          <p>I&rsquo;m open to interesting conversations, collaborations, and the occasional &ldquo;have you seen this paper?&rdquo; message.</p>
+          <p>I'm open to interesting conversations, collaborations, and the occasional 'have you seen this paper?' message.</p>
         </div>
         <div class="about-contact-row">
           ${socials.email ? `<a href="mailto:${escapeHtml(socials.email)}" class="contact-cta">${icons.mail} ${escapeHtml(socials.email)}</a>` : ""}
@@ -690,13 +690,13 @@ export function renderCategoriesIndex(
       return `
     <a href="${categoryHref(base, category)}" class="category-card" aria-label="${escapeHtml(category)}">
       <div class="category-card-header">
-        <span class="category-card-folder" aria-hidden="true">📁</span>
+        <span class="category-card-folder" aria-hidden="true">..</span>
         <span class="category-card-name">${escapeHtml(category)}</span>
         <span class="category-card-count">${posts.length} post${posts.length === 1 ? "" : "s"}</span>
       </div>
       <ul class="category-card-posts">
         ${recent.map((p) => `<li>${escapeHtml(p.title)}</li>`).join("")}
-        ${posts.length > 3 ? `<li class="category-card-more">+ ${posts.length - 3} more&hellip;</li>` : ""}
+        ${posts.length > 3 ? `<li class="category-card-more">+ ${posts.length - 3} more...</li>` : ""}
       </ul>
     </a>`;
     })
@@ -743,18 +743,18 @@ export function renderCategory(category: string, posts: Post[], config: SiteConf
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  ${head({ title: `${category} — Category`, description: `All posts in the ${category} category.`, config, canonicalPath: categoryHref("", category) })}
+  ${head({ title: `${category} - Category`, description: `All posts in the ${category} category.`, config, canonicalPath: categoryHref("", category) })}
 </head>
 <body>
   ${navbar(config, base, "/categories/")}
   <main class="container page-main">
     <div class="index-header">
       <div class="page-label">// category</div>
-      <h1 class="index-headline"><span class="category-folder-icon" aria-hidden="true">📁</span>${escapeHtml(category)}</h1>
+      <h1 class="index-headline"><span class="category-folder-icon" aria-hidden="true">..</span>${escapeHtml(category)}</h1>
       <p class="index-subline">${sorted.length} post${sorted.length === 1 ? "" : "s"}</p>
     </div>
     <div class="post-list">${items}</div>
-    <a href="${base}/categories/" class="back-link back-link--spaced">← all categories</a>
+    <a href="${base}/categories/" class="back-link back-link--spaced">&lt;- all categories</a>
   </main>
   ${footer(config)}
 </body>
@@ -883,7 +883,7 @@ export function renderSearch(config: SiteConfig): string {
         +'<h2 class="post-card-title"><a href="${base}'+p.href+'">'+highlight(p.title,query)+'</a></h2>'
         +'<p class="post-card-excerpt">'+highlight(p.excerpt,query)+'</p>'
         +'<div class="post-card-footer"><span class="reading-time">'+p.readingTime+' min read</span>'
-        +'<a href="${base}'+p.href+'" class="read-link">read →</a></div></article>';
+        +'<a href="${base}'+p.href+'" class="read-link">read -&gt;</a></div></article>';
     }).join('');
   }
 
@@ -1049,10 +1049,10 @@ function wrapTitle(text: string, maxChars: number, maxLines: number): string[] {
   if (lines.length <= maxLines) return lines;
   const kept = lines.slice(0, maxLines);
   let last = kept[maxLines - 1];
-  while (`${last}…`.length > maxChars && last.includes(" ")) {
+  while (`${last}...`.length > maxChars && last.includes(" ")) {
     last = last.slice(0, last.lastIndexOf(" "));
   }
-  kept[maxLines - 1] = `${last.trim()}…`;
+  kept[maxLines - 1] = `${last.trim()}...`;
   return kept;
 }
 

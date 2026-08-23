@@ -75,7 +75,7 @@ async function optimizeImages(): Promise<{ generated: number; pruned: number }> 
         await img.webp({ quality: 80 }).toFile(out);
         generated++;
       } catch (err) {
-        console.warn(`  ⚠ Failed to optimize ${path.relative(ROOT, src)}:`, err);
+        console.warn(`  WARNING: Failed to optimize ${path.relative(ROOT, src)}:`, err);
       }
     }
   }
@@ -116,7 +116,7 @@ async function loadPosts(strict: boolean): Promise<Post[]> {
       const post = parsePost(filePath, raw);
       posts.push(post);
     } catch (err) {
-      console.error(`  ✗ Failed to parse ${filePath}:`, err);
+      console.error(`  Failed to parse ${filePath}:`, err);
       failures.push(path.relative(ROOT, filePath));
     }
   }
@@ -133,21 +133,21 @@ async function build(): Promise<void> {
   const config = getSiteConfig();
   const posts = await loadPosts(!IS_WATCH);
 
-  console.log(`\n📝  Found ${posts.length} post(s)`);
+  console.log(`\nFound ${posts.length} post(s)`);
 
   ensureDir(OUT_DIR);
   ensureDir(path.join(OUT_DIR, "styles"));
   ensureDir(path.join(OUT_DIR, "posts"));
 
   copyDir(PUBLIC_DIR, OUT_DIR);
-  console.log("  ✓ Copied public assets");
+  console.log("  Copied public assets");
   const { generated, pruned } = await optimizeImages();
-  console.log(`  ✓ WebP: ${generated} generated, ${pruned} original(s) pruned from dist`);
+  console.log(`  WebP: ${generated} generated, ${pruned} original(s) pruned from dist`);
   if (fs.existsSync(HLJS_THEME_SRC)) {
     fs.copyFileSync(HLJS_THEME_SRC, path.join(OUT_DIR, "styles", "hljs.css"));
-    console.log("  ✓ Copied syntax highlight theme");
+    console.log("  Copied syntax highlight theme");
   } else {
-    console.warn("  ⚠ highlight.js not found — run pnpm install first");
+    console.warn("  WARNING: highlight.js not found, run pnpm install first");
   }
 
   const needsKatex = posts.some((p) => (IS_DEV || !p.draft) && p.hasMath);
@@ -157,15 +157,15 @@ async function build(): Promise<void> {
     ensureDir(katexOut);
     fs.copyFileSync(path.join(katexDist, "katex.min.css"), path.join(katexOut, "katex.min.css"));
     copyDir(path.join(katexDist, "fonts"), path.join(katexOut, "fonts"));
-    console.log("  ✓ Copied KaTeX styles");
+    console.log("  Copied KaTeX styles");
   }
 
   writeFile(path.join(OUT_DIR, "index.html"), renderIndex(posts, config));
-  console.log("  ✓ index.html");
+  console.log("  index.html");
 
   for (const post of posts) {
     if (post.draft && !IS_DEV) {
-      console.log(`  ↷ Skipped draft: ${post.slug}`);
+      console.log(`  Skipped draft: ${post.slug}`);
       continue;
     }
     const postDir = path.join(OUT_DIR, "posts", post.slug);
@@ -173,11 +173,11 @@ async function build(): Promise<void> {
       path.join(postDir, "index.html"),
       renderPost(post, config, getRelatedPosts(post, posts)),
     );
-    console.log(`  ✓ posts/${post.slug}/`);
+    console.log(`  posts/${post.slug}/`);
   }
 
   const cards = await renderSocialCards(posts, config);
-  console.log(`  ✓ ${cards} social card(s)`);
+  console.log(`  ${cards} social card(s)`);
 
   const tagMap = new Map<string, Post[]>();
   for (const post of posts.filter((p) => !p.draft)) {
@@ -189,11 +189,11 @@ async function build(): Promise<void> {
   for (const [tag, tagPosts] of tagMap) {
     const tagDir = path.join(OUT_DIR, "tags", tag);
     writeFile(path.join(tagDir, "index.html"), renderTag(tag, tagPosts, config));
-    console.log(`  ✓ tags/${tag}/`);
+    console.log(`  tags/${tag}/`);
   }
 
   writeFile(path.join(OUT_DIR, "tags", "index.html"), renderTagsIndex(tagMap, config));
-  console.log("  ✓ tags/index.html");
+  console.log("  tags/index.html");
 
   const categoryMap = new Map<string, Post[]>();
   for (const post of posts.filter((p) => !p.draft)) {
@@ -204,17 +204,17 @@ async function build(): Promise<void> {
   for (const [category, catPosts] of categoryMap) {
     const catDir = path.join(OUT_DIR, "categories", category);
     writeFile(path.join(catDir, "index.html"), renderCategory(category, catPosts, config));
-    console.log(`  ✓ categories/${category}/`);
+    console.log(`  categories/${category}/`);
   }
 
   writeFile(
     path.join(OUT_DIR, "categories", "index.html"),
     renderCategoriesIndex(categoryMap, config),
   );
-  console.log("  ✓ categories/index.html");
+  console.log("  categories/index.html");
 
   writeFile(path.join(OUT_DIR, "timeline", "index.html"), renderTimeline(posts, config));
-  console.log("  ✓ timeline/");
+  console.log("  timeline/");
 
   const searchIndex: SearchIndexEntry[] = posts
     .filter((p) => !p.draft)
@@ -230,7 +230,7 @@ async function build(): Promise<void> {
     }));
   writeFile(path.join(OUT_DIR, "search-index.json"), JSON.stringify(searchIndex));
   writeFile(path.join(OUT_DIR, "search", "index.html"), renderSearch(config));
-  console.log("  ✓ search/ + search-index.json");
+  console.log("  search/ + search-index.json");
 
   writeFile(
     path.join(OUT_DIR, "feed.xml"),
@@ -239,29 +239,29 @@ async function build(): Promise<void> {
       config,
     ),
   );
-  console.log("  ✓ feed.xml");
+  console.log("  feed.xml");
 
   const published = posts.filter((p) => !p.draft);
   writeFile(path.join(OUT_DIR, "sitemap.xml"), renderSitemap(published, config));
   writeFile(path.join(OUT_DIR, "robots.txt"), renderRobots(config));
-  console.log("  ✓ sitemap.xml + robots.txt");
+  console.log("  sitemap.xml + robots.txt");
 
   writeFile(path.join(OUT_DIR, "about", "index.html"), renderAbout(config));
-  console.log("  ✓ about/");
+  console.log("  about/");
 
   writeFile(path.join(OUT_DIR, "404.html"), render404(config));
-  console.log("  ✓ 404.html");
+  console.log("  404.html");
 
-  console.log(`\n✅  Built in ${Date.now() - startMs}ms → dist/\n`);
+  console.log(`\nBuilt in ${Date.now() - startMs}ms -> dist/\n`);
 }
 
 await build().catch((err) => {
-  console.error("\n✗ Build failed:", err);
+  console.error("\nBuild failed:", err);
   if (!IS_WATCH) process.exit(1);
 });
 
 if (IS_WATCH) {
-  console.log("👀  Watching for changes…\n");
+  console.log("Watching for changes...\n");
 
   const watcher = chokidar.watch(
     [CONTENT_DIR, PUBLIC_DIR, path.join(ROOT, "scripts"), path.join(ROOT, "utils")],
@@ -274,7 +274,7 @@ if (IS_WATCH) {
   let running = false;
   let rerun = false;
   const rebuild = async (event: string, fp: string) => {
-    console.log(`↻  ${event}: ${path.relative(ROOT, fp)}`);
+    console.log(`  ${event}: ${path.relative(ROOT, fp)}`);
     if (running) {
       rerun = true;
       return;
@@ -285,7 +285,7 @@ if (IS_WATCH) {
       try {
         await build();
       } catch (err) {
-        console.error("\n✗ Rebuild failed:", err);
+        console.error("\nRebuild failed:", err);
       }
     } while (rerun);
     running = false;
