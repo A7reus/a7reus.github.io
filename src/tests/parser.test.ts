@@ -7,7 +7,7 @@ import {
   renderMath,
   slugify,
   swapRasterToWebp,
-} from "./parser.ts";
+} from "../scripts/parser.ts";
 
 describe("estimateReadingTime", () => {
   it("returns 1 for empty and short text", () => {

@@ -25,7 +25,7 @@ import { getSiteConfig, ensureDir, writeFile, copyDir, getRelatedPosts } from ".
 import type { Post, SearchIndexEntry, SiteConfig } from "./types.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "../..");
 const CONTENT_DIR = path.join(ROOT, "content", "posts");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const OUT_DIR = path.join(ROOT, "dist");
@@ -264,7 +264,7 @@ if (IS_WATCH) {
   console.log("Watching for changes...\n");
 
   const watcher = chokidar.watch(
-    [CONTENT_DIR, PUBLIC_DIR, path.join(ROOT, "scripts"), path.join(ROOT, "utils")],
+    [CONTENT_DIR, PUBLIC_DIR, path.join(ROOT, "src/scripts"), path.join(ROOT, "src/utils")],
     {
       ignoreInitial: true,
       awaitWriteFinish: { stabilityThreshold: 80 },

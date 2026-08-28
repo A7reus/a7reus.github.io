@@ -24,16 +24,19 @@ A minimal, fast static site generator for my personal blog. It was inspired by [
 my-blog/
 |-- content/
 |   `-- posts/          <- blog markdowns
-|-- scripts/
-|   |-- types.ts        <- shared TS types
-|   |-- parser.ts       <- markdown + frontmatter parser
-|   |-- renderer.ts     <- HTML template functions
-|   `-- build.ts        <- build orchestrator (dev + prod)
-|-- utils/
-|   `-- lib.ts          <- site config + shared helpers
 |-- src/
-|   `-- styles/
-|   `-- main.css    <- tailwind entry + all custom CSS (mostly not written by me)
+|   |-- scripts/
+|   |   |-- types.ts        <- shared TS types
+|   |   |-- parser.ts       <- markdown + frontmatter parser
+|   |   |-- renderer.ts     <- HTML template functions
+|   |   `-- build.ts        <- build orchestrator (dev + prod)
+|   |-- utils/
+|   |   `-- lib.ts          <- site config + shared helpers
+|   |-- tests/
+|   |   |-- parser.test.ts
+|   |   `-- lib.test.ts
+|   |-- styles/
+|   |   `-- main.css    <- tailwind entry + all custom CSS (mostly not written by me)
 |-- public/             <- static assets copied as-is to dist/
 |-- dist/               <- generated output (not meant to be edited manually)
 |-- .github/
@@ -126,7 +129,7 @@ const greeting = (name: string) => `Hello, ${name}!`;
 
 ### Site title, author, description
 
-Edit `getSiteConfig()` in `utils/lib.ts`:
+Edit `getSiteConfig()` in `src/utils/lib.ts`:
 
 ```typescript
 export function getSiteConfig(): SiteConfig {
@@ -159,7 +162,7 @@ Comments are powered by [giscus](https://giscus.app/) (GitHub Discussions) and a
 1. Make sure your repo is **public** and has **Discussions** enabled (Settings > General > Features)
 2. Install the [giscus app](https://github.com/apps/giscus)
 3. Pick a Discussion category: `Announcements` is recommended so only you can open threads
-4. Fill in the IDs from [giscus.app](https://giscus.app/) in `getSiteConfig()` (`utils/lib.ts`): `repoId` and `categoryId`
+4. Fill in the IDs from [giscus.app](https://giscus.app/) in `getSiteConfig()` (`src/utils/lib.ts`): `repoId` and `categoryId`
 
 Until both IDs are set, the comments section stays hidden.
 
@@ -171,8 +174,8 @@ All styling lives in `src/styles/main.css`. The design tokens (colors, fonts, sp
 
 To add a new static page (e.g. `/uses/`):
 
-1. Add a `renderUses(config: SiteConfig): string` function in `scripts/renderer.ts`
-2. Call it in `scripts/build.ts` inside the `build()` function:
+1. Add a `renderUses(config: SiteConfig): string` function in `src/scripts/renderer.ts`
+2. Call it in `src/scripts/build.ts` inside the `build()` function:
 
 ```typescript
 writeFile(path.join(OUT_DIR, "uses", "index.html"), renderUses(config));

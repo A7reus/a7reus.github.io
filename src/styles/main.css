@@ -3,7 +3,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@source "../../scripts*.ts";
+@source "../scripts/**/*.ts";
+@source "../utils/**/*.ts";
 
 @theme {
   --font-body: "DM Sans", "Hind Siliguri", "Noto Sans JP", sans-serif;

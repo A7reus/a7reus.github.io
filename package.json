@@ -8,8 +8,8 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "concurrently --names \"build,css,serve\" --prefix-colors \"cyan,magenta,green\" \"tsx scripts/build.ts --watch\" \"tailwindcss -i src/styles/main.css -o dist/styles/main.css --watch\" \"serve dist -l 3000 --no-clipboard\"",
-    "build": "tsx scripts/build.ts && tailwindcss -i src/styles/main.css -o dist/styles/main.css --minify",
+    "dev": "concurrently --names \"build,css,serve\" --prefix-colors \"cyan,magenta,green\" \"tsx src/scripts/build.ts --watch\" \"tailwindcss -i src/styles/main.css -o dist/styles/main.css --watch\" \"serve dist -l 3000 --no-clipboard\"",
+    "build": "tsx src/scripts/build.ts && tailwindcss -i src/styles/main.css -o dist/styles/main.css --minify",
     "preview": "serve dist -l 3000",
     "type-check": "tsc --noEmit",
     "lint": "oxlint .",

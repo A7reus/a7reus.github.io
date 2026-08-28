@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, extractHeadings, getRelatedPosts, injectHeadingIds } from "./lib.ts";
+import { escapeHtml, extractHeadings, getRelatedPosts, injectHeadingIds } from "../utils/lib.ts";
 import type { Post } from "../scripts/types.ts";
 
 describe("escapeHtml", () => {
