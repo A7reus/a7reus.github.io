@@ -190,6 +190,7 @@ writeFile(path.join(OUT_DIR, "uses", "index.html"), renderUses(config));
 | `pnpm type-check` | TypeScript type checking                            |
 | `pnpm lint`       | Lint with oxlint (`pnpm lint:fix` auto-fixes)       |
 | `pnpm format`     | Format with Prettier (`pnpm format:check` verifies) |
+| `pnpm test`       | Run tests with vitest (`pnpm test:watch` for watch) |
 
 ## Tooling
 

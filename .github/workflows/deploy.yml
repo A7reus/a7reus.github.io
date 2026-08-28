@@ -35,6 +35,7 @@ jobs:
           pnpm lint
           pnpm type-check
           pnpm format:check
+          pnpm test
 
       - name: Build
         run: pnpm run build

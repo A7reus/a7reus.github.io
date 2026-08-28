@@ -20,7 +20,7 @@ const marked = new Marked(
 
 const CJK_CHAR = /[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g;
 
-function estimateReadingTime(text: string): number {
+export function estimateReadingTime(text: string): number {
   const WORDS_PER_MINUTE = 200;
   const CJK_CHARS_PER_MINUTE = 500;
   const cjkChars = text.match(CJK_CHAR)?.length ?? 0;
@@ -29,7 +29,7 @@ function estimateReadingTime(text: string): number {
   return Math.max(1, Math.ceil(minutes));
 }
 
-function extractExcerpt(markdown: string, maxLength = 200): string {
+export function extractExcerpt(markdown: string, maxLength = 200): string {
   const plain = markdown
     .replace(/```[\s\S]*?```/g, "")
     .replace(/`[^`]+`/g, "")
@@ -44,7 +44,7 @@ function extractExcerpt(markdown: string, maxLength = 200): string {
   return plain.slice(0, maxLength).replace(/\s\w+$/, "") + "...";
 }
 
-function formatDate(date: Date): string {
+export function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -52,11 +52,11 @@ function formatDate(date: Date): string {
   });
 }
 
-function slugify(filename: string): string {
+export function slugify(filename: string): string {
   return path.basename(filename, ".md");
 }
 
-function renderMath(html: string): string {
+export function renderMath(html: string): string {
   const codeBlocks: string[] = [];
 
   html = html.replace(/<(pre|code)[^>]*>[\s\S]*?<\/\1>/g, (match) => {
@@ -94,7 +94,7 @@ function renderMath(html: string): string {
 
 const RASTER_SRC = /(<img\b[^>]*\bsrc=")(\/[^"]+?)\.(png|jpe?g)(")/gi;
 
-function swapRasterToWebp(html: string): string {
+export function swapRasterToWebp(html: string): string {
   const blocks: string[] = [];
   const masked = html.replace(/<pre>[\s\S]*?<\/pre>/gi, (m) => {
     blocks.push(m);
