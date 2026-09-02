@@ -7,6 +7,8 @@ tags: ["Networking", "Go", "FOSS", "Cryptography"]
 author: "A7reus"
 ---
 
+https://github.com/A7reus/Cordelia
+
 ## Preface
 
 When I started building this project, I had never written a line of Go and my networking knowledge was limited (and still is, but not as much). This post is the story of what the project taught me, and it's not just how to write Go, but how network protocols work, TLS, and why certain design choices can make a difference in a practical scenario.

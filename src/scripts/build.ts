@@ -5,6 +5,7 @@ import { glob } from "glob";
 import chokidar from "chokidar";
 import sharp from "sharp";
 import { parsePost } from "./parser.ts";
+import { enrichLinkEmbeds } from "./linkEmbed.ts";
 import {
   renderIndex,
   renderPost,
@@ -114,6 +115,7 @@ async function loadPosts(strict: boolean): Promise<Post[]> {
     try {
       const raw = fs.readFileSync(filePath, "utf8");
       const post = parsePost(filePath, raw);
+      post.htmlContent = await enrichLinkEmbeds(post.htmlContent);
       posts.push(post);
     } catch (err) {
       console.error(`  Failed to parse ${filePath}:`, err);
