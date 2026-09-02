@@ -605,6 +605,8 @@ body.nav-open .hamburger-close {
   padding: 0.1em 0.4em;
   border-radius: 3px;
   border: 1px solid rgba(0, 200, 224, 0.18);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .prose code:not(pre > code)::before,
 .prose code:not(pre > code)::after {
